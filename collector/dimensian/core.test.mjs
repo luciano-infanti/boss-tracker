@@ -49,3 +49,9 @@ test('depois de dias parado, o aviso diz quantos dias e o que morreu', () => {
   const { state } = ingest({ ...base, readings: [...pub, r1] }, r2, { bosses, priors });
   assert.equal(summary(state, r2), 'Fiquei 3 dias sem rodar. Nesse tempo: Burster 2x (entre 10/01 e 12/01).');
 });
+
+test('o nome que o site grava também conta quando a lista usa outro (Shlorg / Weakened Shlorg)', () => {
+  const list = [{ name: 'Shlorg', slug: 'shlorg', aliases: ['Weakened Shlorg'] }];
+  const { reading } = toReading([['Weakened Shlorg', 1, 1], ['shlorg', 0, 1]], list, 0);
+  assert.deepEqual(reading.b.shlorg, [1, 2]);
+});

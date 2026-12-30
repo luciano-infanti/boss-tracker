@@ -7,6 +7,13 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Albino_Dragon"
  },
  {
+  "name": "Anmothra",
+  "slug": "anmothra",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/anmothra.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Anmothra"
+ },
+ {
   "name": "Apprentice Sheng",
   "slug": "apprentice-sheng",
   "kind": "tempo",
@@ -63,6 +70,13 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Captain_Jones"
  },
  {
+  "name": "Chikhaton",
+  "slug": "chikhaton",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/chikhaton.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Chikhaton"
+ },
+ {
   "name": "Chizzoron the Distorter",
   "slug": "chizzoron-the-distorter",
   "kind": "tempo",
@@ -110,6 +124,13 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/diblis-the-fair.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Diblis_the_Fair"
+ },
+ {
+  "name": "Dire Penguin",
+  "slug": "dire-penguin",
+  "kind": "tempo",
+  "image": "/dimensian/bosses/dire-penguin.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Dire_Penguin"
  },
  {
   "name": "Dracola",
@@ -291,6 +312,20 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Hirintror"
  },
  {
+  "name": "Horestis",
+  "slug": "horestis",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/horestis.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Horestis"
+ },
+ {
+  "name": "Irahsae",
+  "slug": "irahsae",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/irahsae.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Irahsae"
+ },
+ {
   "name": "Jesse the Wicked",
   "slug": "jesse-the-wicked",
   "kind": "tempo",
@@ -409,6 +444,20 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Orshabaal"
  },
  {
+  "name": "Phrodomo",
+  "slug": "phrodomo",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/phrodomo.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Phrodomo"
+ },
+ {
+  "name": "Raging Mage",
+  "slug": "raging-mage",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/raging-mage.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Raging_Mage"
+ },
+ {
   "name": "Robby the Reckless",
   "slug": "robby-the-reckless",
   "kind": "tempo",
@@ -458,6 +507,16 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Shadowstalker"
  },
  {
+  "name": "Shlorg",
+  "slug": "shlorg",
+  "kind": "tempo",
+  "image": "/dimensian/bosses/shlorg.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Shlorg",
+  "aliases": [
+   "Weakened Shlorg"
+  ]
+ },
+ {
   "name": "Sir Leopold",
   "slug": "sir-leopold",
   "kind": "tempo",
@@ -484,6 +543,13 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/teleskor.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Teleskor"
+ },
+ {
+  "name": "Teneshpar",
+  "slug": "teneshpar",
+  "kind": "mecanica",
+  "image": "/dimensian/bosses/teneshpar.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Teneshpar"
  },
  {
   "name": "The Abomination",
@@ -617,13 +683,6 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/warlord-ruzad.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Warlord_Ruzad"
- },
- {
-  "name": "Weakened Shlorg",
-  "slug": "weakened-shlorg",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/weakened-shlorg.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Shlorg"
  },
  {
   "name": "White Pale",

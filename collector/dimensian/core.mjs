@@ -23,10 +23,10 @@ export function validate(entries, prev, t) {
 }
 
 export function toReading(entries, bosses, t) {
-  const slug = new Map(bosses.map((b) => [norm(b.name), b.slug])), b = {}, review = [];
+  const slug = new Map(bosses.flatMap((b) => [b.name, ...(b.aliases ?? [])].map((n) => [norm(n), b.slug]))), b = {}, review = [];
   for (const [name, day, week] of entries) {
     const s = slug.get(norm(name));
-    if (s) { if (day || week) b[s] = [day, week]; } else if (week > 0 && week <= 3) review.push([name, day, week]);
+    if (s) { if (day || week) b[s] = [(b[s]?.[0] ?? 0) + day, (b[s]?.[1] ?? 0) + week]; } else if (week > 0 && week <= 3) review.push([name, day, week]);
   }
   return { reading: { t, total: entries.reduce((s, e) => s + e[1], 0), b }, review };
 }
