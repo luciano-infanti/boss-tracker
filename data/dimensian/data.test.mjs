@@ -25,8 +25,8 @@ const EXPORT = '7e68e2b:supabase_export.json';
 const HISTORY_SHA = 'd597b64dbfc4b706b7521d9680d1c6863b558755149757521a893473a9784235';
 const historyLines = () => Object.entries(history).flatMap(([w, bs]) => Object.entries(bs).flatMap(([b, ds]) => ds.map((d) => `${w}|${b}|${d}`))).sort();
 
-test('a lista tem 106 bosses com os campos obrigatórios', () => {
-  assert.equal(bosses.length, 106);
+test('a lista tem 102 bosses com os campos obrigatórios', () => {
+  assert.equal(bosses.length, 102);
   for (const b of bosses) {
     assert.ok(b.name && b.name === b.name.trim(), `nome inválido: ${JSON.stringify(b.name)}`);
     assert.ok(['tempo', 'mecanica'].includes(b.kind), `${b.name}: tipo ${b.kind}`);
@@ -127,12 +127,14 @@ test('o histórico é igual ao export original do banco antigo', (t) => {
 });
 
 /** Roda o script de verdade em uma cópia, para não tocar nos arquivos do projeto. */
+let cached;
 function rebuilt() {
+  if (cached) return cached;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'priors-'));
   try {
     for (const p of ['lib/dimensian', 'scripts/dimensian', 'data']) fs.cpSync(path.join(ROOT, p), path.join(dir, p), { recursive: true });
     execFileSync(process.execPath, ['scripts/dimensian/build-priors.mjs'], { cwd: dir, stdio: 'pipe' });
-    return fs.readFileSync(path.join(dir, 'data/dimensian/priors.json'), 'utf8');
+    return (cached = fs.readFileSync(path.join(dir, 'data/dimensian/priors.json'), 'utf8'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -163,9 +165,17 @@ test('dias sem coleta não inventam mortes para bosses raros', () => {
 test('boss previsto por tempo tem mortes em datas variadas, não um evento repetido em vários mundos', () => {
   const start = buildState({ readings: [], bosses, priors, cfg: { birth: seed.birth, mode: seed.mode }, now: seed.birth + 1 });
   const predicted = new Set(start.bosses.filter((b) => b.forecast).map((b) => b.slug));
-  assert.equal(predicted.size, 63);
+  assert.equal(predicted.size, 62);
   for (const b of bosses.filter((x) => x.kind === 'tempo' && predicted.has(x.slug))) {
     const dates = new Set(Object.values(history).flatMap((w) => Object.entries(w).filter(([n]) => norm(n) === norm(b.name)).flatMap(([, d]) => d)));
     assert.ok(dates.size >= 5, `${b.name}: ${dates.size} datas`);
   }
+});
+
+test('os horários vistos na largada combinam com a leitura real das 9h50 de 30/12', () => {
+  // Oodok e Yakchal ainda estavam em "Last Day": morreram depois das 9h45 de 29/12
+  const later = { t: Date.parse('2026-12-30T12:50:05Z'), b: { ...seed.readings.at(-1).b, 'dire-penguin': [0, 1], 'raging-mage': [0, 2], horestis: [0, 2] } };
+  const s = buildState({ readings: [...seed.readings, later], bosses, priors, cfg: { birth: seed.birth, mode: seed.mode, sightings: seed.sightings }, now: later.t });
+  assert.deepEqual(s.divergences, []);
+  for (const slug of ['oodok-witchmaster', 'yakchal']) assert.deepEqual(s.bosses.find((b) => b.slug === slug).last.days, ['2026-12-29', '2026-12-29'], slug);
 });

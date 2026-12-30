@@ -56,13 +56,6 @@
   "wiki": "https://www.tibiawiki.com.br/wiki/Big_Boss_Trolliver"
  },
  {
-  "name": "Burster",
-  "slug": "burster",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/burster.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Burster"
- },
- {
   "name": "Captain Jones",
   "slug": "captain-jones",
   "kind": "tempo",
@@ -96,13 +89,6 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/countess-sorrow.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Countess_Sorrow"
- },
- {
-  "name": "Crustacea Gigantica",
-  "slug": "crustacea-gigantica",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/crustacea-gigantica.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Crustacea_Gigantica"
  },
  {
   "name": "Cublarc the Plunderer",
@@ -145,13 +131,6 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/draptor.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Draptor"
- },
- {
-  "name": "Dreadful Disruptor",
-  "slug": "dreadful-disruptor",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/dreadful-disruptor.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Dreadful_Disruptor"
  },
  {
   "name": "Dreadmaw",
@@ -331,13 +310,6 @@
   "kind": "tempo",
   "image": "/dimensian/bosses/jesse-the-wicked.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Jesse_the_Wicked"
- },
- {
-  "name": "Mahatheb",
-  "slug": "mahatheb",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/mahatheb.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Mahatheb"
  },
  {
   "name": "Man in the Cave",

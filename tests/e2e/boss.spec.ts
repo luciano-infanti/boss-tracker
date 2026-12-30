@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { bosses, deadOn, dm, exact, expect, lastText, open, origin, percent, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
+import { bosses, dataLine, deadOn, dm, exact, expect, lastText, open, origin, percent, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
 
 const cells = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Mortes por dia de jogo' }) }).locator('ol > li');
 const stats = (page: Page) => page.locator('main dl > div').evaluateAll((x) => Object.fromEntries(x.map((d) => [d.children[0].textContent, d.children[1].textContent])));
@@ -16,7 +16,8 @@ async function check(page: Page, scenario: Scenario, slug: string) {
     if (!deadOn(b, s.today)) expect(Hoje).toBe(percent(f.today));
     const peak = Math.max(...f.curve);
     await expect(page.locator('figcaption')).toContainText(`${percent(peak)} de chance`);
-    await expect(page.getByText(f.intervals ? new RegExp(`^Usa ${f.intervals} intervalos? do Dimensian`) : /^Ainda não há intervalo/)).toBeVisible();
+    await expect(page.getByText(`Confiança ${{ baixa: 'baixa', media: 'média', alta: 'alta' }[f.level]}`)).toBeVisible();
+    await expect(page.getByText(`Baseado em ${dataLine(f)}`)).toBeVisible();
   } else {
     await expect(page.locator('figure')).toHaveCount(0);
     await expect(page.getByText(b.why === 'mecanica' ? 'Este boss depende de uma mecânica' : 'Não há histórico suficiente')).toBeVisible();
@@ -32,9 +33,9 @@ async function check(page: Page, scenario: Scenario, slug: string) {
   }
 }
 
-// a semente já vem pronta do build, então dá para abrir os 106 sem custo
+// a semente já vem pronta do build, então dá para abrir os 102 sem custo
 for (let part = 0; part < 4; part++) {
-  test(`os 106 bosses abrem com foto (${part + 1} de 4)`, async ({ page }) => {
+  test(`os 102 bosses abrem com foto (${part + 1} de 4)`, async ({ page }) => {
     const s = view('fora-do-ar');
     for (const b of bosses.filter((_, i) => i % 4 === part)) {
       const r = await page.goto(`${origin('fora-do-ar')}/boss/${b.slug}`);

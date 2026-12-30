@@ -37,7 +37,7 @@ test('menu, link do boss, voltar do site e voltar do navegador', async ({ page }
   await page.locator('main').getByRole('link', { name: 'Bosses', exact: true }).click();
   await expect(page).toHaveURL(`${origin('normal')}/`);
   await expect(page).toHaveTitle('Bosses do Dimensian');
-  expect(await names(page)).toHaveLength(106);
+  expect(await names(page)).toHaveLength(102);
 });
 
 // MELHORIA components/BossList.tsx: a busca e o filtro somem ao voltar da página do boss

@@ -39,7 +39,7 @@ test('teclado: menu, filtros, busca e lista, com foco visível', async ({ page }
   for (const text of ['Dimensian', 'Bosses', 'Previsões']) { await page.keyboard.press('Tab'); expect(await focus()).toEqual({ text, ring: true }); }
   const chips = await page.locator('main section').filter({ hasText: /^Mortos/ }).getByRole('link').count();
   for (let i = 0; i < chips; i++) await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos (106)');
+  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos (102)');
   await page.keyboard.press('Tab'); await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: /^Já morreram/ })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');

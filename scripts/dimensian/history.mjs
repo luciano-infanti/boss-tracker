@@ -37,3 +37,25 @@ export function countPrior(seqs) {
   }
   return c;
 }
+
+/**
+ * Quanto a curva ajuda a prever este boss: esconde um mundo por vez, prevê cada dia com os outros e compara
+ * com um chute igual para todos os dias. 0 = nasce ao acaso, 1 = previsão perfeita. Com poucas mortes, puxa para 0.
+ */
+export function measureSkill(seqs) {
+  let model = 0, flat = 0, kills = 0;
+  const loss = (p, died) => -Math.log(died ? p : 1 - p);
+  seqs.forEach((s, hidden) => {
+    const rest = seqs.filter((_, i) => i !== hidden);
+    if (!rest.length) return;
+    const c = countPrior(rest), h = hazard(c.E, c.N), died = new Set(s.spans.map((x) => x.a));
+    const base = (rest.reduce((t, x) => t + x.spans.length, 0) + 0.5) / (rest.reduce((t, x) => t + x.open.filter((o) => !o).length, 0) + 15);
+    let age = 1;
+    s.open.forEach((unknown, d) => {
+      const y = died.has(d);
+      if (!unknown) { model += loss(Math.min(0.999, Math.max(1e-4, h[Math.min(MAX_AGE, age)])), y); flat += loss(base, y); kills += y; }
+      age = y ? 1 : age + 1;
+    });
+  });
+  return flat ? (1 - model / flat) * (kills / (kills + 20)) : 0;
+}

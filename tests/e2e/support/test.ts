@@ -54,6 +54,8 @@ export function countText(b: BossView) {
 export function rangeText([a, b]: [string | null, string | null]) {
   return !a ? 'depois de 90 dias' : !b ? `a partir de ${dm(a)}` : a === b ? dm(a) : `${dm(a)} a ${dm(b)}`;
 }
+const deaths = (n: number) => `${n} ${n === 1 ? 'morte' : 'mortes'}`;
+export const dataLine = (f: { priorEvents: number; ownKills: number }) => (f.priorEvents ? `${deaths(f.priorEvents)} em outros mundos e ${f.ownKills} no Dimensian` : `${deaths(f.ownKills)} no Dimensian`);
 export const plus = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
 
 /** A lista principal (home ou previsões): o bloco que vem logo depois do campo de busca. */

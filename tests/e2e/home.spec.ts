@@ -11,7 +11,7 @@ for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-
       const [, who, count, chance] = [...a.children];
       return [a.getAttribute('href'), who.children[0].textContent, who.children[1].textContent, count.textContent, chance.textContent, a.querySelector('img')!.getAttribute('src')];
     }));
-    expect(rows).toHaveLength(106);
+    expect(rows).toHaveLength(102);
     expect(rows).toEqual(byLast(s).map((b) => [`/boss/${b.slug}`, b.name, lastText(b), countText(b), deadOn(b, s.today) ? 'Morto hoje' : b.forecast ? `${percent(b.forecast.today)}hoje` : 'Sem previsão', b.image]));
 
     // mortos hoje e no último dia fechado
@@ -48,7 +48,7 @@ test('filtros: contagens batem com a lista', async ({ page }) => {
   const s = view('normal'), dead = s.bosses.filter((b) => b.last).length;
   await open(page, 'normal', '/');
   const group = page.getByRole('group', { name: 'Filtrar bosses' });
-  for (const [name, n, text] of [[`Já morreram (${dead})`, dead, 'Última morte'], [`Ainda não (${106 - dead})`, 106 - dead, 'Ainda não morreu'], ['Todos (106)', 106, '']] as const) {
+  for (const [name, n, text] of [[`Já morreram (${dead})`, dead, 'Última morte'], [`Ainda não (${102 - dead})`, 102 - dead, 'Ainda não morreu'], ['Todos (102)', 102, '']] as const) {
     await group.getByRole('button', { name }).click();
     await expect(group.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     await expect(group.locator('[aria-pressed=true]')).toHaveCount(1);
@@ -70,7 +70,7 @@ test('busca: maiúsculas, acento, apóstrofo e sem resultado', async ({ page }) 
   await search.fill('zzz');
   await expect(list(page)).toHaveText('Nenhum boss encontrado.');
   await search.fill('');
-  await expect(list(page).getByRole('link')).toHaveCount(106);
+  await expect(list(page).getByRole('link')).toHaveCount(102);
 });
 
 test('busca e filtro funcionam juntos', async ({ page }) => {

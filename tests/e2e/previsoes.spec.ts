@@ -1,20 +1,20 @@
-import { deadOn, dm, expect, lastText, list, names, open, percent, plus, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
+import { dataLine, deadOn, dm, expect, lastText, list, names, open, percent, plus, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
 
-const LEVEL = { inicial: 'Inicial', formacao: 'Em formação', boa: 'Boa', alta: 'Alta' }, RANK = ['inicial', 'formacao', 'boa', 'alta'];
+const LEVEL = { baixa: 'Confiança baixa', media: 'Confiança média', alta: 'Confiança alta' }, RANK = ['baixa', 'media', 'alta'];
 
 for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-do-ar', 'quebrada'] as Scenario[]) {
   test(`${scenario}: as previsões mostram os mesmos números do modelo`, async ({ page }) => {
     const s = view(scenario), withForecast = s.bosses.filter((b) => b.forecast);
-    expect(withForecast.length).toBeGreaterThanOrEqual(63);
+    expect(withForecast.length).toBeGreaterThanOrEqual(62);
     await open(page, scenario, '/previsoes');
     const got = await list(page).locator('a').evaluateAll((as) => Object.fromEntries(as.map((a) => {
       const [, who, strip, chance] = [...a.children];
-      return [a.getAttribute('href')!.slice(6), [who.children[1].textContent, who.children[2].textContent, strip.children[0].getAttribute('aria-label'), strip.children[1].textContent, chance.textContent, strip.children[0].children.length]];
+      return [a.getAttribute('href')!.slice(6), [who.children[1].textContent, who.children[2].textContent, who.children[3].textContent, strip.children[0].getAttribute('aria-label'), strip.children[1].textContent, chance.textContent, strip.children[0].children.length]];
     })));
     expect(got).toEqual(Object.fromEntries(withForecast.map((b) => {
       const f = b.forecast!, dead = deadOn(b, s.today);
       const days = Array.from({ length: 14 }, (_, i) => percent((dead ? [0, ...f.curve] : f.curve)[i]));
-      return [b.slug, [lastText(b), LEVEL[f.level], `Chance por dia, de ${dm(s.today)} a ${dm(plus(s.today, 13))}: ${days.join(', ')}`, `Mais provável: ${rangeText(f.p50)}`, `${dead ? 'Morto hoje' : percent(f.today)}3 dias: ${percent(f.next3)}`, 14]];
+      return [b.slug, [lastText(b), LEVEL[f.level], dataLine(f), `Chance por dia, de ${dm(s.today)} a ${dm(plus(s.today, 13))}: ${days.join(', ')}`, `Mais provável: ${rangeText(f.p50)}`, `${dead ? 'Morto hoje' : percent(f.today)}3 dias: ${percent(f.next3)}`, 14]];
     })));
 
     const accuracy = page.locator('section', { has: page.getByRole('heading', { name: 'Acerto' }) });

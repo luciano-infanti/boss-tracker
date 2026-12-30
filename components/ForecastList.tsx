@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { BossView, Forecast } from '@/lib/dimensian/types';
-import { addDays, br, fold, killText, pct, windowText } from '@/lib/dimensian/format';
+import { addDays, br, dataText, fold, killText, pct, windowText } from '@/lib/dimensian/format';
 import { useUrlState } from '@/lib/useUrlState';
 import Confidence from './Confidence';
 import Search from './Search';
@@ -10,7 +10,7 @@ import Tabs from './Tabs';
 
 export type ForecastRow = Pick<BossView, 'name' | 'slug' | 'image' | 'last'> & { forecast: Forecast; dead: boolean };
 const DAYS = 14;
-const ORDER = { inicial: 0, formacao: 1, boa: 2, alta: 3 };
+const ORDER = { baixa: 0, media: 1, alta: 2 };
 
 /** Chance de a próxima morte cair em cada um dos próximos 14 dias. Quanto mais claro, maior a chance. */
 function Strip({ today, forecast: f }: { today: string; forecast: Forecast }) {
@@ -31,7 +31,7 @@ export default function ForecastList({ bosses, today }: { bosses: ForecastRow[];
   const [q, setQ] = useUrlState<string>('q', ''), [sort, setSort] = useUrlState<'today' | 'next3' | 'level'>('ordem', 'today', ['today', 'next3', 'level']);
   const rows = bosses.filter((b) => fold(b.name).includes(fold(q))).sort((a, b) => {
     const x = a.forecast, y = b.forecast;
-    return (sort === 'level' ? ORDER[y.level] - ORDER[x.level] || y.intervals - x.intervals : sort === 'next3' ? y.next3 - x.next3 : 0)
+    return (sort === 'level' ? ORDER[y.level] - ORDER[x.level] || (y.skill ?? 0) - (x.skill ?? 0) : sort === 'next3' ? y.next3 - x.next3 : 0)
       || Number(a.dead) - Number(b.dead) || y.today - x.today || y.next3 - x.next3 || a.name.localeCompare(b.name);
   });
   return (
@@ -49,6 +49,7 @@ export default function ForecastList({ bosses, today }: { bosses: ForecastRow[];
                 <span className="block truncate text-sm font-semibold text-white">{b.name}</span>
                 <span className="block text-xs text-secondary">{b.last ? `Última morte: ${killText(b.last)}` : 'Ainda não morreu'}</span>
                 <Confidence level={b.forecast.level} />
+                <span className="block text-xs text-secondary">{dataText(b.forecast)}</span>
               </span>
               <span className="order-last col-span-3 md:order-none md:col-span-1">
                 <Strip today={today} forecast={b.forecast} />
