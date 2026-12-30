@@ -29,7 +29,7 @@ test('menu, link do boss, voltar do site e voltar do navegador', async ({ page }
   await expect(nav.locator('[aria-current=page]')).toHaveText('Previsões');
   await list(page).locator(`a[href="/boss/${SCRIPT.today}"]`).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hatebreeder');
-  await expect(page.locator('main header p')).toContainText('hoje'); // dados do cenário também na navegação sem recarregar
+  await expect(page.locator('main header p')).toContainText('desde o último server save'); // dados do cenário também na navegação sem recarregar
   await expect(nav.locator('[aria-current=page]')).toHaveText('Bosses');
   await page.goBack();
   await expect(page).toHaveURL(/\/previsoes$/);
@@ -37,7 +37,7 @@ test('menu, link do boss, voltar do site e voltar do navegador', async ({ page }
   await page.locator('main').getByRole('link', { name: 'Bosses', exact: true }).click();
   await expect(page).toHaveURL(`${origin('normal')}/`);
   await expect(page).toHaveTitle('Bosses do Dimensian');
-  expect(await names(page)).toHaveLength(102);
+  expect(await names(page)).toHaveLength(85);
 });
 
 // MELHORIA components/BossList.tsx: a busca e o filtro somem ao voltar da página do boss

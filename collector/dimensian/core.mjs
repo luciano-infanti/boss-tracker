@@ -31,6 +31,13 @@ export function toReading(entries, bosses, t) {
   return { reading: { t, n: entries.length, total: entries.reduce((s, e) => s + e[1], 0), b }, review };
 }
 
+/** Nomes raros (1 a 3 mortes na semana) que apareceram pela primeira vez. `skip`: bosses de quest e os que Luciano tirou da lista. */
+export function newNames(entries, bosses, known, skip) {
+  const old = new Set([...known, ...skip, ...bosses.flatMap((b) => [b.name, ...(b.aliases ?? [])])].map(norm));
+  return entries.filter(([name, , week]) => week > 0 && week <= 3 && !old.has(norm(name))).map(([name]) => name);
+}
+export const newNamesText = (xs) => (xs.length ? `${xs.length === 1 ? 'Nome raro novo' : 'Nomes raros novos'} no Dimensian: ${names(xs)}. Se quiser acompanhar, peça para entrar na lista.` : null);
+
 /** Junta o arquivo publicado por outro lugar com o deste Mac. Na dúvida, vale o deste Mac. */
 export function merge(theirs, ours) {
   const union = (k, id) => [...new Map([...(Array.isArray(theirs?.[k]) ? theirs[k] : []), ...(ours[k] ?? [])].map((x) => [x[id], x])).values()].sort((a, b) => (a[id] < b[id] ? -1 : 1));

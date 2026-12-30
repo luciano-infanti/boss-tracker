@@ -18,6 +18,7 @@ Para atualizar, rode o instalador de novo. Se a extensão mudou, recarregue-a em
 
 ## Como funciona
 
+- Avisa também quando um nome raro aparece pela primeira vez no Dimensian. `data/dimensian/ignored.json` guarda os que não interessam: bosses de quest e os que saíram da lista.
 - Lê uma vez por dia, às 9:50. Tenta de novo às 9:53, 9:56 e 10:20 só se a leitura do dia ainda não entrou.
 - Uma morte entre 9:45 e 10:00 entra na leitura do dia seguinte e conta para o dia seguinte.
 - Se o Mac estava desligado, roda quando ele voltar.

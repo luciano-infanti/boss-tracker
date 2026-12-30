@@ -5,15 +5,35 @@ import { norm } from '../../lib/dimensian/infer.mjs';
 import { MAX_AGE, emptyCounts, filter, hazard } from '../../lib/dimensian/model.mjs';
 import { keyToDay } from '../../lib/dimensian/time.mjs';
 
+// Nestas datas a coleta antiga anotou a mesma morte em dois dias seguidos: metade das mortes de bosses lentos
+// reaparece no dia seguinte, contra 2,5% nas outras datas. Vale a primeira.
+const TWICE = ['2025-12-19', '2025-12-18', '2025-12-04'].map(keyToDay);
+const SLOW = 5; // mediana do intervalo, em dias; em boss mais rápido, morrer dois dias seguidos é normal
+
+function dropRepeats(byWorld) {
+  const gaps = {};
+  for (const kills of Object.values(byWorld)) for (const [b, set] of kills) {
+    const d = [...set].sort((x, y) => x - y);
+    (gaps[b] ??= []).push(...d.slice(1).map((x, i) => x - d[i]));
+  }
+  const slow = (b) => { const g = gaps[b].sort((x, y) => x - y); return g.length > 0 && g[g.length >> 1] >= SLOW; };
+  for (const kills of Object.values(byWorld)) for (const [b, set] of kills) if (slow(b)) for (const d of TWICE) if (set.has(d)) set.delete(d + 1);
+}
+
 export function loadHistory(file = new URL('../../data/history.json', import.meta.url)) {
-  const out = {}; // boss -> mundo -> { open, spans, startAge, first }
+  const out = {}, byWorld = {}, days = {}; // out: boss -> mundo -> { open, spans, startAge, first }
   for (const [w, bosses] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
     const kills = new Map();
     for (const [name, days] of Object.entries(bosses)) {
       const b = norm(name), set = kills.get(b) ?? kills.set(b, new Set()).get(b);
       for (const d of days) set.add(keyToDay(d));
     }
-    const seen = new Set([...kills.values()].flatMap((s) => [...s])), end = Math.max(...seen);
+    byWorld[w] = kills;
+    days[w] = new Set([...kills.values()].flatMap((s) => [...s])); // antes da limpeza: o dia foi coletado
+  }
+  dropRepeats(byWorld);
+  for (const [w, kills] of Object.entries(byWorld)) {
+    const seen = days[w], end = Math.max(...seen);
     for (const [b, set] of kills) {
       const first = Math.min(...set) + 1; // começa a contar depois da primeira morte
       const open = [], spans = [];

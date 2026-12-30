@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Confidence from '@/components/Confidence';
 import CurveChart from '@/components/CurveChart';
+import KeepFresh from '@/components/KeepFresh';
 import bosses from '@/data/dimensian/bosses.json';
-import { LEVEL, br, dataText, diedOn, killText, pct, windowText } from '@/lib/dimensian/format';
+import { LEVEL, br, dataText, diedOn, killText, never, pct, windowText } from '@/lib/dimensian/format';
 import { loadDimensian } from '@/lib/dimensian/load';
 
 export const revalidate = 900;
@@ -40,15 +41,17 @@ export default async function BossPage({ params }: Props) {
 
   return (
     <div className="space-y-8">
+      <KeepFresh staleAt={s.staleAt} />
       <Link href="/" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-white"><ArrowLeft size={16} /> Bosses</Link>
       <header className="flex items-center gap-5">
         <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-surface"><img src={b.image} alt={b.name} className="max-h-16 max-w-16 object-contain" /></span>
         <div>
           <h1 className="text-2xl font-bold text-white">{b.name}</h1>
           <p className="mt-1 text-sm text-secondary">
-            {b.last ? `Última morte: ${killText(b.last)}` : 'Ainda não morreu'}
-            {b.last && b.since !== null && b.last.days[0] === b.last.days[1] && `, ${b.since === 0 ? 'hoje' : b.since === 1 ? 'há 1 dia' : `há ${b.since} dias`}`}
+            {b.last ? `Última morte: ${killText(b.last)}` : never(b)}
+            {b.last && b.since !== null && b.last.days[0] === b.last.days[1] && `, ${b.since === 0 ? 'desde o último server save' : b.since === 1 ? 'há 1 dia' : `há ${b.since} dias`}`}
           </p>
+          {b.note && <p className="mt-1 text-sm text-secondary">{b.note}</p>}
           <a href={b.wiki} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm text-purple-400 hover:text-purple-300">Ver na TibiaWiki <ExternalLink size={13} /></a>
         </div>
       </header>
@@ -56,7 +59,7 @@ export default async function BossPage({ params }: Props) {
       {f ? (
         <section className="rounded-xl border border-border bg-surface p-5 space-y-5">
           <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[['Hoje', diedOn(b, s.today) ? 'Morto hoje' : pct(f.today)], ['Próximos 3 dias', pct(f.next3)], ['Mais provável (50%)', windowText(f.p50)], ['Faixa ampla (80%)', windowText(f.p80)]].map(([k, v]) => (
+            {[['Até o próximo save', diedOn(b, s.today) ? 'Já morreu' : pct(f.today)], ['Próximos 3 dias', pct(f.next3)], ['Mais provável (50%)', windowText(f.p50)], ['Faixa ampla (80%)', windowText(f.p80)]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-secondary">{k}</dt><dd className="mt-1 text-lg font-semibold text-white tabular-nums">{v}</dd></div>
             ))}
           </dl>
@@ -68,7 +71,7 @@ export default async function BossPage({ params }: Props) {
         </section>
       ) : (
         <p className="rounded-xl border border-border bg-surface px-5 py-4 text-sm text-secondary">
-          {b.why === 'mecanica' ? 'Este boss depende de uma mecânica do servidor, e não de tempo. Aqui só registramos as mortes.' : 'Não há histórico suficiente para prever. A previsão começa depois de 4 mortes no Dimensian.'}
+          {b.why === 'nunca-visto' ? 'Nunca vimos este boss morrer no RubinOT, nem no Dimensian nem nos 14 mundos antigos. Se ele aparecer, a morte entra aqui.' : 'Não há histórico suficiente para prever. A previsão começa depois de 4 mortes no Dimensian.'}
         </p>
       )}
 

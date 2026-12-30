@@ -10,7 +10,7 @@ const list = new Set(JSON.parse(fs.readFileSync(file('bosses.json'))).map((b) =>
 const r = (x) => Math.round(x * 100) / 100, out = {};
 for (const [b, worlds] of Object.entries(loadHistory()).sort(([x], [y]) => (x < y ? -1 : 1))) {
   const seqs = Object.values(worlds), events = seqs.reduce((t, s) => t + s.spans.length, 0);
-  if (!events || !list.has(b)) continue;
+  if (!list.has(b)) continue; // com zero intervalos também entra: prova que o boss existe no RubinOT
   const c = countPrior(seqs);
   out[b] = { events, dates: new Set(seqs.flatMap((s) => s.spans.map((x) => s.first + x.a))).size, skill: Math.max(0, r(measureSkill(seqs))), E: Array.from(c.E.slice(1), r), N: Array.from(c.N.slice(1), r) };
 }

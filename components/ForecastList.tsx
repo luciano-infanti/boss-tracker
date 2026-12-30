@@ -8,7 +8,7 @@ import Confidence from './Confidence';
 import Search from './Search';
 import Tabs from './Tabs';
 
-export type ForecastRow = Pick<BossView, 'name' | 'slug' | 'image' | 'last'> & { forecast: Forecast; dead: boolean };
+export type ForecastRow = Pick<BossView, 'name' | 'slug' | 'image' | 'last' | 'raid'> & { forecast: Forecast; dead: boolean };
 const DAYS = 14;
 const ORDER = { baixa: 0, media: 1, alta: 2 };
 
@@ -37,7 +37,7 @@ export default function ForecastList({ bosses, today }: { bosses: ForecastRow[];
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Tabs label="Ordenar previsões" value={sort} onChange={setSort} options={[['today', 'Hoje'], ['next3', '3 dias'], ['level', 'Confiança']]} />
+        <Tabs label="Ordenar previsões" value={sort} onChange={setSort} options={[['today', 'Até o save'], ['next3', '3 dias'], ['level', 'Confiança']]} />
         <Search value={q} onChange={setQ} />
       </div>
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
@@ -50,13 +50,14 @@ export default function ForecastList({ bosses, today }: { bosses: ForecastRow[];
                 <span className="block text-xs text-secondary">{b.last ? `Última morte: ${killText(b.last)}` : 'Ainda não morreu'}</span>
                 <Confidence level={b.forecast.level} />
                 <span className="block text-xs text-secondary">{dataText(b.forecast)}</span>
+                {b.raid && <span className="block text-xs text-secondary">Mesma raid: {bosses.filter((x) => x.raid === b.raid && x.slug !== b.slug).map((x) => x.name).join(', ')}</span>}
               </span>
               <span className="order-last col-span-3 md:order-none md:col-span-1">
                 <Strip today={today} forecast={b.forecast} />
                 <span className="mt-1 block text-xs text-secondary">Mais provável: <span className="text-white tabular-nums">{windowText(b.forecast.p50)}</span></span>
               </span>
               <span className="text-right">
-                {b.dead ? <span className="text-sm font-medium text-emerald-400">Morto hoje</span> : <span className="block text-lg font-semibold leading-tight text-white tabular-nums">{pct(b.forecast.today)}</span>}
+                {b.dead ? <span className="text-sm font-medium text-emerald-400">Já morreu</span> : <span className="block text-lg font-semibold leading-tight text-white tabular-nums">{pct(b.forecast.today)}</span>}
                 <span className="block text-xs text-secondary tabular-nums">3 dias: {pct(b.forecast.next3)}</span>
               </span>
             </Link>

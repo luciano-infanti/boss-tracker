@@ -1,6 +1,6 @@
-import { bosses, countText, deadOn, dm, exact, expect, lastText, list, names, open, percent, SCRIPT, test, view, type Scenario } from './support/test';
+import { bosses, countText, deadOn, dm, exact, expect, lastText, list, names, open, percent, saves, SCRIPT, test, view, type Scenario } from './support/test';
 
-const byLast = (s: ReturnType<typeof view>) => [...s.bosses].sort((a, b) => (b.last?.days[1] ?? '').localeCompare(a.last?.days[1] ?? '') || (b.last?.days[0] ?? '').localeCompare(a.last?.days[0] ?? '') || a.name.localeCompare(b.name));
+const byLast = (s: ReturnType<typeof view>) => [...s.bosses].sort((a, b) => (b.last?.days[1] ?? '').localeCompare(a.last?.days[1] ?? '') || (b.last?.days[0] ?? '').localeCompare(a.last?.days[0] ?? '') || Number(a.why === 'nunca-visto' && !a.last) - Number(b.why === 'nunca-visto' && !b.last) || a.name.localeCompare(b.name));
 
 for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-do-ar', 'quebrada'] as Scenario[]) {
   test(`${scenario}: a home mostra os mesmos números do modelo`, async ({ page }) => {
@@ -11,16 +11,19 @@ for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-
       const [, who, count, chance] = [...a.children];
       return [a.getAttribute('href'), who.children[0].textContent, who.children[1].textContent, count.textContent, chance.textContent, a.querySelector('img')!.getAttribute('src')];
     }));
-    expect(rows).toHaveLength(102);
-    expect(rows).toEqual(byLast(s).map((b) => [`/boss/${b.slug}`, b.name, lastText(b), countText(b), deadOn(b, s.today) ? 'Morto hoje' : b.forecast ? `${percent(b.forecast.today)}hoje` : 'Sem previsão', b.image]));
+    expect(rows).toHaveLength(85);
+    expect(rows).toEqual(byLast(s).map((b) => [`/boss/${b.slug}`, b.name, lastText(b), countText(b), deadOn(b, s.today) ? 'Já morreu' : b.forecast ? `${percent(b.forecast.today)}até o save` : 'Sem previsão', b.image]));
 
     // mortos hoje e no último dia fechado
     const closed = s.coverage.map((c) => c.day).filter((d) => d < s.today && (s.coverage.find((c) => c.day === d)!.status !== 'sem-leitura' || s.bosses.some((b) => deadOn(b, d)))).at(-1);
-    for (const [title, day] of [[`Mortos hoje, ${dm(s.today)}, até agora`, s.today], ...(closed ? [[`Mortos em ${dm(closed)}`, closed]] : [])]) {
+    const saveOf = (t: number) => new Date(t - 13 * 36e5 - 1).toISOString().slice(0, 10); // dia de jogo de um instante
+    const readToday = saveOf(s.lastReading!) >= s.today, now = `Mortos desde o server save de ${dm(s.today)}, 10h`;
+    await expect(page.getByRole('heading', { name: now, exact: true })).toHaveCount(readToday ? 1 : 0);
+    for (const [title, day] of [...(readToday ? [[now, s.today]] : []), ...(closed ? [[`Mortos de ${saves(closed)}`, closed]] : [])]) {
       const section = page.locator('section', { has: page.getByRole('heading', { name: title, exact: true }) });
       const dead = s.bosses.filter((b) => deadOn(b, day)).map((b) => b.name);
       expect(await section.getByRole('link').allTextContents()).toEqual(dead);
-      if (!dead.length) await expect(section).toContainText(/Nenhuma morte confirmada\.|Ainda sem leitura hoje\./);
+      if (!dead.length) await expect(section).toContainText('Nenhuma morte confirmada.');
       const maybe = s.bosses.filter((b) => !deadOn(b, day) && b.kills.some((k) => k.days[0] <= day && day <= k.days[1])).map((b) => b.name);
       if (maybe.length) await expect(section).toContainText(`Podem ter morrido nesse dia, sem data exata: ${maybe.join(', ')}.`);
       else await expect(section).not.toContainText('sem data exata');
@@ -37,18 +40,19 @@ for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-
 
 test('morto hoje: todas as partes da home concordam', async ({ page }) => {
   const s = view('normal');
-  for (const slug of [SCRIPT.today, SCRIPT.todayTwice, SCRIPT.todayMechanic]) expect(deadOn(s.bosses.find((b) => b.slug === slug)!, s.today), slug).toBe(true);
+  for (const slug of [SCRIPT.today, SCRIPT.todayTwice, SCRIPT.todayNew]) expect(deadOn(s.bosses.find((b) => b.slug === slug)!, s.today), slug).toBe(true);
   await open(page, 'normal', '/');
   const dead = s.bosses.filter((b) => deadOn(b, s.today)).map((b) => b.name).sort();
-  expect((await list(page).locator('a', { hasText: 'Morto hoje' }).locator('span.truncate').allTextContents()).sort()).toEqual(dead);
+  expect((await list(page).locator('a', { hasText: /Já morreu$/ }).locator('span.truncate').allTextContents()).sort()).toEqual(dead);
   await expect(list(page).locator(`a[href="/boss/${SCRIPT.todayTwice}"]`)).toContainText('(2x)');
 });
 
 test('filtros: contagens batem com a lista', async ({ page }) => {
-  const s = view('normal'), dead = s.bosses.filter((b) => b.last).length;
+  const s = view('normal'), dead = s.bosses.filter((b) => b.last).length, rare = s.bosses.filter((b) => !b.last && b.why === 'nunca-visto').length;
+  expect(rare).toBeGreaterThan(0);
   await open(page, 'normal', '/');
   const group = page.getByRole('group', { name: 'Filtrar bosses' });
-  for (const [name, n, text] of [[`Já morreram (${dead})`, dead, 'Última morte'], [`Ainda não (${102 - dead})`, 102 - dead, 'Ainda não morreu'], ['Todos (102)', 102, '']] as const) {
+  for (const [name, n, text] of [[`Já morreram (${dead})`, dead, 'Última morte'], [`Ainda não (${85 - dead - rare})`, 85 - dead - rare, 'Ainda não morreu'], [`Nunca vistos (${rare})`, rare, 'Nunca visto no RubinOT'], ['Todos (85)', 85, '']] as const) {
     await group.getByRole('button', { name }).click();
     await expect(group.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     await expect(group.locator('[aria-pressed=true]')).toHaveCount(1);
@@ -70,7 +74,7 @@ test('busca: maiúsculas, acento, apóstrofo e sem resultado', async ({ page }) 
   await search.fill('zzz');
   await expect(list(page)).toHaveText('Nenhum boss encontrado.');
   await search.fill('');
-  await expect(list(page).getByRole('link')).toHaveCount(102);
+  await expect(list(page).getByRole('link')).toHaveCount(85);
 });
 
 test('busca e filtro funcionam juntos', async ({ page }) => {
@@ -122,7 +126,7 @@ for (const scenario of ['parada', 'novo', 'atrasada'] as Scenario[]) {
     for (const b of unsure) {
       const row = list(page).locator(`a[href="/boss/${b.slug}"]`);
       await expect(row).toContainText('Última morte: entre ');
-      if (!deadOn(b, s.today)) await expect(row).not.toContainText('Morto hoje');
+      if (!deadOn(b, s.today)) await expect(row).not.toContainText('Já morreu');
     }
   });
 }

@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { ingest, isDue, merge, summary, toReading, validate } from './core.mjs';
+import { ingest, isDue, merge, newNames, newNamesText, summary, toReading, validate } from './core.mjs';
 
 const HOME = process.env.DIMENSIAN_HOME ?? path.join(os.homedir(), 'Library/Application Support/DimensianTracker');
 const APP = new URL('../../', import.meta.url);
@@ -126,6 +126,22 @@ function rebuild(pub, bosses) {
   return { ...pub, readings: [...byTime.values()].sort((a, b) => a.t - b.t) };
 }
 
+const NAMES = path.join(HOME, 'nomes.json'); // só neste Mac: todos os nomes que já apareceram com morte
+/** Avisa de nome raro inédito. Na primeira vez, o que já está nos arquivos brutos conta como conhecido. */
+function watchNames(entries, bosses) {
+  let known = null;
+  try { known = json(NAMES); } catch { /* primeira vez, ou arquivo ilegível */ }
+  if (!Array.isArray(known)) {
+    known = [];
+    for (const f of fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((x) => x.endsWith('.json.gz')) : []) {
+      try { known.push(...JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(RAW, f)))).entries.filter((e) => e[2] > 0).map((e) => e[0])); } catch { /* ilegível */ }
+    }
+  }
+  const fresh = known.length ? newNames(entries, bosses, known, json(new URL('data/dimensian/ignored.json', APP))) : [];
+  save(NAMES, [...new Set([...known, ...entries.filter((e) => e[2] > 0).map((e) => e[0])])]);
+  return newNamesText(fresh);
+}
+
 async function main() {
   const bosses = json(new URL('data/dimensian/bosses.json', APP)), priors = json(new URL('data/dimensian/priors.json', APP));
   const pub = loadPub();
@@ -145,12 +161,15 @@ async function main() {
   const { t, entries } = await collect();
   const problem = validate(entries, pub.readings.filter((r) => r.t < t).at(-1), t);
   if (problem) throw new Error(`Leitura recusada. ${problem}`);
+  let rare = null;
+  try { rare = watchNames(entries, bosses); } catch (e) { log('não consegui conferir nomes novos:', e.message); }
   fs.mkdirSync(RAW, { recursive: true });
   fs.writeFileSync(path.join(RAW, `${new Date(t).toISOString().slice(0, 19).replace(/:/g, '')}Z.json.gz`), zlib.gzipSync(JSON.stringify({ t, entries })));
   const { reading, review } = toReading(entries, bosses, t);
   const out = ingest(pub, reading, { bosses, priors });
   save(PUB, { ...out.pub, review });
   notify(summary(out.state, reading));
+  if (rare) notify(rare);
   if (out.state.divergences.some((d) => d.t > t - 3600_000)) log('divergências:', JSON.stringify(out.state.divergences));
   try { publish(); } catch (e) { log(e.stderr ?? e.message); notify('A leitura está salva no Mac, mas não consegui enviar para o site. Tento de novo na próxima.'); }
 }

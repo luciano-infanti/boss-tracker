@@ -25,11 +25,10 @@ const EXPORT = '7e68e2b:supabase_export.json';
 const HISTORY_SHA = 'd597b64dbfc4b706b7521d9680d1c6863b558755149757521a893473a9784235';
 const historyLines = () => Object.entries(history).flatMap(([w, bs]) => Object.entries(bs).flatMap(([b, ds]) => ds.map((d) => `${w}|${b}|${d}`))).sort();
 
-test('a lista tem 102 bosses com os campos obrigatórios', () => {
-  assert.equal(bosses.length, 102);
+test('a lista tem 85 bosses com os campos obrigatórios', () => {
+  assert.equal(bosses.length, 85);
   for (const b of bosses) {
     assert.ok(b.name && b.name === b.name.trim(), `nome inválido: ${JSON.stringify(b.name)}`);
-    assert.ok(['tempo', 'mecanica'].includes(b.kind), `${b.name}: tipo ${b.kind}`);
   }
 });
 
@@ -68,8 +67,6 @@ test('imagens iguais só entre bosses que usam o mesmo visual no jogo', () => {
     ['arachir-the-ancient-one', 'diblis-the-fair', 'sir-valorcrest', 'zevelon-duskbringer'],
     ['elvira-hammerthrust', 'foreman-kneebiter'],
     ['grandfather-tridian', 'tzumrah-the-dazzler'],
-    ['maw', 'the-mean-masher'],
-    ['rotspit', 'the-hungerer'],
   ]);
 });
 
@@ -100,7 +97,7 @@ test('tudo que está na leitura inicial existe na lista de bosses', () => {
 
 test('nomes como o RubinOT escreve são reconhecidos sem diferenciar maiúsculas', () => {
   const by = new Map(bosses.flatMap((b) => names(b).map((n) => [norm(n), b.slug])));
-  for (const [raw, slug] of [['Arachir The Ancient One', 'arachir-the-ancient-one'], ['Raging mage', 'raging-mage'], ['Yaga The Crone', 'yaga-the-crone'], ['Zulazza The Corruptor', 'zulazza-the-corruptor'], ['Weakened Shlorg', 'shlorg'], ['Gaz’haragoth', 'gazharagoth']]) {
+  for (const [raw, slug] of [['Arachir The Ancient One', 'arachir-the-ancient-one'], ['Yaga The Crone', 'yaga-the-crone'], ['Zulazza The Corruptor', 'zulazza-the-corruptor'], ['Weakened Shlorg', 'shlorg'], ['Gaz’haragoth', 'gazharagoth']]) {
     assert.equal(by.get(norm(raw)), slug, raw);
   }
 });
@@ -165,17 +162,37 @@ test('dias sem coleta não inventam mortes para bosses raros', () => {
 test('boss previsto por tempo tem mortes em datas variadas, não um evento repetido em vários mundos', () => {
   const start = buildState({ readings: [], bosses, priors, cfg: { birth: seed.birth, mode: seed.mode }, now: seed.birth + 1 });
   const predicted = new Set(start.bosses.filter((b) => b.forecast).map((b) => b.slug));
-  assert.equal(predicted.size, 62);
-  for (const b of bosses.filter((x) => x.kind === 'tempo' && predicted.has(x.slug))) {
+  assert.equal(predicted.size, 61);
+  for (const b of bosses.filter((x) => predicted.has(x.slug))) {
     const dates = new Set(Object.values(history).flatMap((w) => Object.entries(w).filter(([n]) => norm(n) === norm(b.name)).flatMap(([, d]) => d)));
     assert.ok(dates.size >= 5, `${b.name}: ${dates.size} datas`);
   }
 });
 
 test('os horários vistos na largada combinam com a leitura real das 9h50 de 30/12', () => {
-  // Oodok e Yakchal ainda estavam em "Last Day": morreram depois das 9h45 de 29/12
-  const later = { t: Date.parse('2026-12-30T12:50:05Z'), b: { ...seed.readings.at(-1).b, 'dire-penguin': [0, 1], 'raging-mage': [0, 2], horestis: [0, 2] } };
+  // Oodok ainda estava em "Last Day": morreu depois das 9h45 de 29/12
+  const later = { t: Date.parse('2026-12-30T12:50:05Z'), b: { ...seed.readings.at(-1).b, 'dire-penguin': [0, 1] } };
   const s = buildState({ readings: [...seed.readings, later], bosses, priors, cfg: { birth: seed.birth, mode: seed.mode, sightings: seed.sightings }, now: later.t });
   assert.deepEqual(s.divergences, []);
-  for (const slug of ['oodok-witchmaster', 'yakchal']) assert.deepEqual(s.bosses.find((b) => b.slug === slug).last.days, ['2026-12-29', '2026-12-29'], slug);
+  for (const slug of ['oodok-witchmaster']) assert.deepEqual(s.bosses.find((b) => b.slug === slug).last.days, ['2026-12-29', '2026-12-29'], slug);
+});
+
+test('os bosses que Luciano tirou não voltam, e o aviso de nome novo não fala deles', () => {
+  const ignored = new Set(json('data/dimensian/ignored.json').map(norm)), listed = new Set(bosses.flatMap(names).map(norm));
+  for (const n of ['Burster', 'Dreadful Disruptor', 'Mahatheb', 'Crustacea Gigantica', 'Yakchal', 'The Hungerer', 'The Manhunter', 'The Mean Masher', 'Horestis', 'Raging Mage', 'Groam', 'Anmothra', 'Chikhaton', 'Irahsae', 'Phrodomo', 'Teneshpar', 'Albino Dragon', 'Undead Cavebear', 'Apprentice Sheng', 'Munster', 'Rottie the Rotworm', 'Teleskor']) {
+    assert.ok(!listed.has(norm(n)), n); assert.ok(ignored.has(norm(n)), n);
+  }
+  for (const n of listed) assert.ok(!ignored.has(n), n);
+});
+
+test('Zulazza e Chizzoron: mesma raid, mesma previsão, e no histórico sempre morreram juntos', () => {
+  const of = (n) => Object.entries(history).flatMap(([w, o]) => Object.entries(o).filter(([k]) => norm(k) === norm(n)).flatMap(([, d]) => d.map((x) => w + x))).sort();
+  assert.deepEqual(of('Zulazza the Corruptor'), of('Chizzoron the Distorter'));
+  assert.deepEqual(bosses.filter((b) => b.raid).map((b) => b.name), ['Chizzoron the Distorter', 'Zulazza the Corruptor']);
+});
+
+test('nunca visto no RubinOT: só quem não tem morte nenhuma no histórico', () => {
+  const s = buildState({ readings: [], bosses, priors, cfg: { birth: seed.birth, mode: seed.mode }, now: seed.birth + 1 });
+  const old = new Set(Object.values(history).flatMap((w) => Object.keys(w)).map(norm));
+  assert.deepEqual(s.bosses.filter((b) => b.why === 'nunca-visto').map((b) => b.name), bosses.filter((b) => !old.has(norm(b.name))).map((b) => b.name));
 });

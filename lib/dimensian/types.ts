@@ -8,13 +8,13 @@ export interface Forecast {
   level: Level; skill: number | null; ownKills: number; priorEvents: number;
 }
 export interface BossView {
-  name: string; slug: string; kind: string; image: string; wiki: string; loot?: string[];
+  name: string; slug: string; image: string; raid?: string; note?: string; wiki: string; loot?: string[];
   kills: Kill[]; last: Kill | null; since: number | null;
-  forecast: Forecast | null; why?: 'mecanica' | 'sem-historico';
+  forecast: Forecast | null; why?: 'sem-historico' | 'nunca-visto';
 }
 export interface Gap { from: number; to: number; missed: number; lost: boolean; found: { slug: string; name: string; lo: number; hi: number | null; days: [string, string] }[]; maybe: { slug: string; name: string }[] }
 export interface DimensianView {
-  now: number; today: string; lastReading: number | null; readings: number;
+  now: number; staleAt: number; today: string; lastReading: number | null; readings: number;
   bosses: BossView[]; coverage: { day: string; status: DayStatus }[]; gaps: Gap[];
   divergences: { slug: string; name: string; t: number; by: number }[];
   score: { days: number; kills: number; top10: number; top10Rate: number | null; brier: number | null };

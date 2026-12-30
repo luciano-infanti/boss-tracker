@@ -41,6 +41,16 @@ describe('rotina', { concurrency: 4 }, () => {
     assert.equal(fs.existsSync(box.lock), false);
   });
 
+  test('nome raro inédito: avisa uma vez, e na primeira coleta não avisa de nada', async (t) => {
+    const box = await sandbox(t, WEEK);
+    const first = await box.collect(NOW, page({ 'Criatura Velha': [1, 1] }));
+    assert.equal(notices(first.out).length, 1, first.out);
+    const second = await box.collect('2027-01-11T09:50:03-03:00', page({ 'Criatura Velha': [1, 1], 'Criatura Nova': [1, 1], Burster: [1, 1], Hatebreeder: [1, 1] }));
+    assert.match(notices(second.out)[1], /^Nome raro novo no Dimensian: Criatura Nova\./);
+    const third = await box.collect('2027-01-12T09:50:03-03:00', page({ 'Criatura Nova': [1, 2], Hatebreeder: [0, 1] }));
+    assert.equal(notices(third.out).length, 1, third.out);
+  });
+
   test('nada pendente: não abre o Chrome nem mexe em nada', async (t) => {
     const box = await sandbox(t, { readings: daily(3, 10) }), before = read(box);
     const r = await box.run([], { now: '2027-01-10T09:53:00-03:00' });
@@ -215,12 +225,12 @@ describe('rotina', { concurrency: 4 }, () => {
 
   for (const [missed, now, text] of [
     [1, '2027-01-11T09:50:03-03:00', 'Fiquei 1 dia sem rodar. Nesse tempo: Hatebreeder (10/01).'],
-    [3, '2027-01-13T09:50:03-03:00', 'Fiquei 3 dias sem rodar. Nesse tempo: Yakchal 2x (entre 09/01 e 11/01), Hatebreeder (12/01).'],
-    [9, '2027-01-19T09:50:03-03:00', 'Fiquei 9 dias sem rodar. Nesse tempo: Yakchal 2x (entre 12/01 e 17/01), Hatebreeder (18/01). Passou de 7 dias, então parte do período ficou sem dados.'],
+    [3, '2027-01-13T09:50:03-03:00', 'Fiquei 3 dias sem rodar. Nesse tempo: Oodok Witchmaster 2x (entre 09/01 e 11/01), Hatebreeder (12/01).'],
+    [9, '2027-01-19T09:50:03-03:00', 'Fiquei 9 dias sem rodar. Nesse tempo: Oodok Witchmaster 2x (entre 12/01 e 17/01), Hatebreeder (18/01). Passou de 7 dias, então parte do período ficou sem dados.'],
   ]) {
     test(`Mac parado por ${missed} ${missed === 1 ? 'dia' : 'dias'}: o aviso e o que vai para o site`, async (t) => {
       const box = await sandbox(t, WEEK);
-      const r = await box.collect(now, page({ Hatebreeder: [1, 1], ...(missed > 1 ? { Yakchal: [0, 2] } : {}) }));
+      const r = await box.collect(now, page({ Hatebreeder: [1, 1], ...(missed > 1 ? { 'Oodok Witchmaster': [0, 2] } : {}) }));
       assert.equal(r.code, 0, r.out); assert.deepEqual(notices(r.out), [text]);
       const s = site(box.remotePub(), now.replace('09:50', '09:58')), gap = s.gaps.at(-1);
       assert.equal(gap.missed, missed); assert.equal(gap.lost, missed === 9);
@@ -228,15 +238,15 @@ describe('rotina', { concurrency: 4 }, () => {
       if (missed === 1) assert.deepEqual(days.slice(0, 2).map((d) => d.status), ['recuperado', 'lido']);
       if (missed === 3) assert.deepEqual(days.slice(0, 4).map((d) => d.status), ['estimado', 'estimado', 'estimado', 'lido']);
       if (missed === 9) { assert.deepEqual(days.slice(0, 2).map((d) => d.status), ['sem-dados', 'sem-dados']); assert.ok(days.slice(3).every((d) => d.status !== 'sem-dados')); }
-      if (missed > 1) assert.equal(boss(s, 'yakchal').kills[0].lo, 2);
+      if (missed > 1) assert.equal(boss(s, 'oodok-witchmaster').kills[0].lo, 2);
       assert.equal(boss(s, 'hatebreeder').kills.length, 1);
     });
   }
 
   test('os totais de 10 para 12 depois de 3 dias viram 2 mortes', async (t) => {
-    const box = await sandbox(t, { readings: [...daily(3, 9), reading('2027-01-10T09:50:20-03:00', { yakchal: [10, 10] }, 50)] });
-    const r = await box.collect('2027-01-14T09:50:03-03:00', page({ Yakchal: [0, 12] }));
-    assert.deepEqual(notices(r.out), ['Fiquei 3 dias sem rodar. Nesse tempo: Yakchal 2x (entre 10/01 e 12/01).']);
+    const box = await sandbox(t, { readings: [...daily(3, 9), reading('2027-01-10T09:50:20-03:00', { 'oodok-witchmaster': [10, 10] }, 50)] });
+    const r = await box.collect('2027-01-14T09:50:03-03:00', page({ 'Oodok Witchmaster': [0, 12] }));
+    assert.deepEqual(notices(r.out), ['Fiquei 3 dias sem rodar. Nesse tempo: Oodok Witchmaster 2x (entre 10/01 e 12/01).']);
   });
 
   test('ler mais tarde no mesmo dia não é "1 dia sem rodar"', async (t) => {

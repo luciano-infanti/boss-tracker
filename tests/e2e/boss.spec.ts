@@ -8,19 +8,19 @@ async function check(page: Page, scenario: Scenario, slug: string) {
   const s = view(scenario), b = s.bosses.find((x) => x.slug === slug)!, f = b.forecast;
   await open(page, scenario, `/boss/${slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(b.name);
-  const ago = b.last && exact(b.last) ? (b.since === 0 ? ', hoje' : b.since === 1 ? ', há 1 dia' : `, há ${b.since} dias`) : '';
-  await expect(page.locator('main header p')).toHaveText(lastText(b) + ago);
+  const ago = b.last && exact(b.last) ? (b.since === 0 ? ', desde o último server save' : b.since === 1 ? ', há 1 dia' : `, há ${b.since} dias`) : '';
+  await expect(page.locator('main header p').first()).toHaveText(lastText(b) + ago);
   if (f) {
-    const { Hoje, ...rest } = await stats(page);
+    const { 'Até o próximo save': now, ...rest } = await stats(page);
     expect(rest).toEqual({ 'Próximos 3 dias': percent(f.next3), 'Mais provável (50%)': rangeText(f.p50), 'Faixa ampla (80%)': rangeText(f.p80) });
-    if (!deadOn(b, s.today)) expect(Hoje).toBe(percent(f.today));
+    if (!deadOn(b, s.today)) expect(now).toBe(percent(f.today));
     const peak = Math.max(...f.curve);
     await expect(page.locator('figcaption')).toContainText(`${percent(peak)} de chance`);
     await expect(page.getByText(`Confiança ${{ baixa: 'baixa', media: 'média', alta: 'alta' }[f.level]}`)).toBeVisible();
     await expect(page.getByText(`Baseado em ${dataLine(f)}`)).toBeVisible();
   } else {
     await expect(page.locator('figure')).toHaveCount(0);
-    await expect(page.getByText(b.why === 'mecanica' ? 'Este boss depende de uma mecânica' : 'Não há histórico suficiente')).toBeVisible();
+    await expect(page.getByText(b.why === 'nunca-visto' ? 'Nunca vimos este boss morrer no RubinOT' : 'Não há histórico suficiente')).toBeVisible();
   }
   // calendário: cheio só com data certa, tracejado quando a data é uma faixa
   const got = await cells(page).evaluateAll((x) => x.map((e) => ({ title: e.getAttribute('title')!, dashed: getComputedStyle(e).borderStyle === 'dashed', solid: e.className.includes('bg-purple') })));
@@ -33,9 +33,9 @@ async function check(page: Page, scenario: Scenario, slug: string) {
   }
 }
 
-// a semente já vem pronta do build, então dá para abrir os 102 sem custo
+// a semente já vem pronta do build, então dá para abrir os 85 sem custo
 for (let part = 0; part < 4; part++) {
-  test(`os 102 bosses abrem com foto (${part + 1} de 4)`, async ({ page }) => {
+  test(`os 85 bosses abrem com foto (${part + 1} de 4)`, async ({ page }) => {
     const s = view('fora-do-ar');
     for (const b of bosses.filter((_, i) => i % 4 === part)) {
       const r = await page.goto(`${origin('fora-do-ar')}/boss/${b.slug}`);
@@ -45,7 +45,7 @@ for (let part = 0; part < 4; part++) {
       const photo = page.locator('main header img');
       await expect(photo).toHaveAttribute('alt', b.name);
       await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth), b.slug).toBeGreaterThan(0);
-      await expect(page.locator('main header p')).toContainText(lastText(s.bosses.find((x) => x.slug === b.slug)!));
+      await expect(page.locator('main header p').first()).toContainText(lastText(s.bosses.find((x) => x.slug === b.slug)!));
       await expect(page.locator('main a[target=_blank]').first()).toHaveAttribute('href', /^https:\/\/www\.tibiawiki\.com\.br\/wiki\//);
       if (b.loot?.length) await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Loot' }) })).toContainText(b.loot.join(', '));
     }
@@ -53,7 +53,7 @@ for (let part = 0; part < 4; part++) {
 }
 
 const sample: [Scenario, string[]][] = [
-  ['normal', [SCRIPT.today, SCRIPT.todayTwice, SCRIPT.todayMechanic, SCRIPT.never, 'the-imperor', 'albino-dragon']],
+  ['normal', [SCRIPT.today, SCRIPT.todayTwice, SCRIPT.todayNew, SCRIPT.never, 'the-imperor', 'zulazza-the-corruptor', 'chizzoron-the-distorter']],
   ['parada', [SCRIPT.inGap, SCRIPT.never, 'the-imperor']],
   ['atrasada', [SCRIPT.inGap]],
   ['novo', [SCRIPT.today, SCRIPT.never]],
@@ -68,7 +68,7 @@ test('parada: os dias possíveis ficam tracejados e nenhum aparece como morte ce
   expect(dashed.length).toBeGreaterThan(1);
   expect(dashed[0]).toBe(`${dm(b.last!.days[0])}: pode ter morrido neste dia`);
   expect(dashed.at(-1)).toBe(`${dm(b.last!.days[1])}: pode ter morrido neste dia`);
-  await expect(page.locator('main header p')).not.toContainText(/há \d|hoje/);
+  await expect(page.locator('main header p').first()).not.toContainText(/há \d|server save/);
 });
 
 test('o gráfico troca o texto ao passar o mouse', async ({ page }) => {
@@ -82,7 +82,7 @@ test('o gráfico troca o texto ao passar o mouse', async ({ page }) => {
   await expect(text).toContainText('o dia mais provável');
 });
 
-test('morto hoje: a página do boss também diz "Morto hoje"', async ({ page }) => {
+test('morto hoje: a página do boss também diz "Já morreu"', async ({ page }) => {
   await open(page, 'normal', `/boss/${SCRIPT.today}`);
-  await expect(page.locator('main')).toContainText('Morto hoje');
+  await expect(page.locator('main')).toContainText('Já morreu');
 });
