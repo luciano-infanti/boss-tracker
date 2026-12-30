@@ -30,7 +30,8 @@ export default async function DimensianPage() {
   const s = await loadDimensian();
   const stale = !s.lastReading || s.now - s.lastReading > 26 * 3600_000;
   const closed = s.coverage.filter((c) => !['aberto', 'sem-leitura'].includes(c.status)).at(-1)?.day;
-  const dead = closed ? s.bosses.filter((b) => b.kills.some((k) => k.days[0] <= closed && k.days[1] >= closed)) : [];
+  const dead = closed ? s.bosses.filter((b) => b.kills.some((k) => k.days[0] === closed && k.days[1] === closed)) : [];
+  const maybe = closed ? s.bosses.filter((b) => !dead.includes(b) && b.kills.some((k) => k.days[0] <= closed && k.days[1] >= closed)) : [];
   const gap = s.gaps.at(-1);
   const recentGap = gap && s.now - gap.to < 3 * 86400_000 ? gap : null;
   const days = s.coverage.slice(-30);
@@ -83,7 +84,8 @@ export default async function DimensianPage() {
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-secondary">Nenhum boss da lista morreu nesse dia.</p>}
+          ) : <p className="text-sm text-secondary">{maybe.length ? 'Nenhuma morte confirmada nesse dia.' : 'Nenhum boss da lista morreu nesse dia.'}</p>}
+          {!!maybe.length && <p className="mt-3 text-sm text-secondary">Também podem ter morrido nesse dia, sem data exata: {maybe.map((b) => b.name).join(', ')}.</p>}
         </section>
       )}
 
