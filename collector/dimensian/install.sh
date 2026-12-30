@@ -29,10 +29,11 @@ if [ ! -d "$BASE/data/.git" ]; then
     cp "$BASE/app/data/dimensian/seed.json" "$BASE/data/published.json"
     echo '{ "git": { "deploymentEnabled": false } }' > "$BASE/data/vercel.json"
   fi
-  for k in user.name user.email; do
-    git -C "$BASE/data" config "$k" >/dev/null || git -C "$BASE/data" config "$k" "$(git -C "$SRC" log -1 --format="$([ $k = user.name ] && echo %an || echo %ae)" main)"
-  done
 fi
+# O repositório é público: os commits de dados usam o endereço anônimo do GitHub, e não o seu e-mail.
+OWNER="$(echo "$REMOTE" | sed -E 's#^.*github\.com[:/]([^/]+)/.*#\1#')"
+git -C "$BASE/data" config user.name "Coleta Dimensian"
+git -C "$BASE/data" config user.email "$OWNER@users.noreply.github.com"
 
 slot() { echo "<dict><key>Hour</key><integer>$1</integer><key>Minute</key><integer>$2</integer></dict>"; }
 cat > "$PLIST" <<XML
