@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Coleta Dimensian",
+  "version": "1.0.0",
+  "description": "Lê as kill statistics do Dimensian quando a rotina das 9h50 pede. Não faz nada fora disso.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxIBVyaK2kyt5Gi5PlUXNBWBrWcByEs98CLvR9IsfDfcGQWbzQCwtsEeNCg3cN3fsLtScQetjO3HIgKr9uHOFDn+SnzTNOCv8z7wZRAe2Gjm58fTJiyhfQh9FqTFo7Iy+97YI4f/ZCkbghXMkMJjjkdS888W8fh7nAUQkYqNfsXHAzXos4YUOq4F62rO08snqsWQDLU8a76T6inlxrEcc34c4PPDGFHBU2iaCXlkmR2kIJ1B6p7QP2cM7S1cWh43QBh+jRnmibqYc5tenrX9E2ldJVZ6SrobDq50f9M4HMhbgSPblhz0ec1CpdojzaD7vLxS2466AbB1YJSbThBGduwIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://rubinot.com.br/killstats*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ]
+}

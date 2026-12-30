@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { X, BarChart3, TrendingUp, Calendar, Info, Home, Skull } from 'lucide-react';
+import { X, BarChart3, TrendingUp, Calendar, Info, Home, Skull, Crosshair } from 'lucide-react';
 
 import { WORLDS } from '@/utils/constants';
 import { getWorldIcon } from '@/utils/worldIcons';
@@ -25,11 +25,12 @@ export default function WorldSidebar() {
         setIsOpen(false);
     }, [pathname]);
 
-    const isActive = (path: string) => pathname === path;
+    const isActive = (path: string) => pathname === path || (path === '/dimensian' && pathname.startsWith('/dimensian/'));
     const isWorldActive = (world: string) => pathname === `/world/${world}`;
 
     const navLinks = [
         { href: '/', label: 'Home', icon: Home },
+        { href: '/dimensian', label: 'Dimensian', icon: Crosshair },
         { href: '/stats', label: 'Estatísticas', icon: BarChart3 },
         { href: '/previsoes', label: 'Previsões', icon: TrendingUp },
         { href: '/most-wanted', label: 'Procurados', icon: Skull },

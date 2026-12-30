@@ -11,7 +11,10 @@
     "scrape:background": "cd ../boss-tracker-vps && npx pm2 start npm --name boss-scraper-bg -- run schedule",
     "scrape:stop": "cd ../boss-tracker-vps && npx pm2 stop boss-scraper-bg",
     "scrape:logs": "cd ../boss-tracker-vps && npx pm2 logs boss-scraper-bg",
-    "scrape:status": "cd ../boss-tracker-vps && npx pm2 status boss-scraper-bg"
+    "scrape:status": "cd ../boss-tracker-vps && npx pm2 status boss-scraper-bg",
+    "test:dimensian": "node --test lib/dimensian/*.test.mjs collector/dimensian/*.test.mjs",
+    "dimensian:priors": "node scripts/dimensian/build-priors.mjs",
+    "dimensian:backtest": "node scripts/dimensian/backtest.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.86.0",
