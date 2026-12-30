@@ -1,15 +1,17 @@
 // Gera data/dimensian/priors.json: mortes (E) e dias expostos (N) por idade, somando os 14 mundos antigos.
+// dates = datas diferentes com morte: um evento no mesmo dia em dez mundos não é um intervalo de respawn.
 import fs from 'node:fs';
-import { loadHistory } from './history.mjs';
-import { MAX_AGE, emptyCounts, filter } from '../../lib/dimensian/model.mjs';
-const flat = new Float64Array(MAX_AGE + 1).fill(0.1), out = {};
-const r = (x) => Math.round(x * 100) / 100;
-for (const [b, ws] of Object.entries(loadHistory())) {
-  const c = emptyCounts(); let events = 0;
-  for (const s of Object.values(ws)) { filter(s, flat, s.open.length, c); events += s.spans.length; }
-  if (events) out[b] = { events, E: Array.from(c.E.slice(1), r), N: Array.from(c.N.slice(1), r) };
+import { countPrior, loadHistory } from './history.mjs';
+import { norm } from '../../lib/dimensian/infer.mjs';
+
+const file = (f) => new URL(`../../data/dimensian/${f}`, import.meta.url);
+const list = new Set(JSON.parse(fs.readFileSync(file('bosses.json'))).map((b) => norm(b.name)));
+const r = (x) => Math.round(x * 100) / 100, out = {};
+for (const [b, worlds] of Object.entries(loadHistory()).sort(([x], [y]) => (x < y ? -1 : 1))) {
+  const seqs = Object.values(worlds), events = seqs.reduce((t, s) => t + s.spans.length, 0);
+  if (!events || !list.has(b)) continue;
+  const c = countPrior(seqs);
+  out[b] = { events, dates: new Set(seqs.flatMap((s) => s.spans.map((x) => s.first + x.a))).size, E: Array.from(c.E.slice(1), r), N: Array.from(c.N.slice(1), r) };
 }
-const list = new Set(JSON.parse(fs.readFileSync(new URL('../../data/dimensian/bosses.json', import.meta.url))).map((b) => b.name.toLowerCase()));
-for (const k of Object.keys(out)) if (!list.has(k)) delete out[k];
-fs.writeFileSync(new URL('../../data/dimensian/priors.json', import.meta.url), JSON.stringify(out));
+fs.writeFileSync(file('priors.json'), JSON.stringify(out));
 console.log(Object.keys(out).length, 'bosses com histórico');

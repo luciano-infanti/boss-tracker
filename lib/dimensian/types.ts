@@ -12,7 +12,7 @@ export interface BossView {
   kills: Kill[]; last: Kill | null; since: number | null;
   forecast: Forecast | null; why?: 'mecanica' | 'sem-historico';
 }
-export interface Gap { from: number; to: number; missed: number; lost: boolean; found: { slug: string; name: string; lo: number; hi: number | null; days: [string, string] }[] }
+export interface Gap { from: number; to: number; missed: number; lost: boolean; found: { slug: string; name: string; lo: number; hi: number | null; days: [string, string] }[]; maybe: { slug: string; name: string }[] }
 export interface DimensianView {
   now: number; today: string; lastReading: number | null; readings: number;
   bosses: BossView[]; coverage: { day: string; status: DayStatus }[]; gaps: Gap[];

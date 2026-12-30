@@ -10,6 +10,13 @@ NODE="$(command -v node || true)"
 [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -ge 18 ] || { echo "Preciso do Node 18 ou mais novo."; exit 1; }
 REMOTE="$(git -C "$SRC" remote get-url origin 2>/dev/null || git -C "$SRC" remote get-url github)"
 
+# Só o código 2 quer dizer que a branch não existe. Sem rede, melhor parar do que recomeçar o histórico do zero.
+BRANCH=0
+if [ ! -d "$BASE/data/.git" ]; then
+  git ls-remote --exit-code --heads "$REMOTE" dimensian-data >/dev/null 2>&1 || BRANCH=$?
+  [ "$BRANCH" = 0 ] || [ "$BRANCH" = 2 ] || { echo "Não consegui falar com o GitHub ($REMOTE). Confira a internet e o acesso e rode de novo."; exit 1; }
+fi
+
 # O código fica fora da pasta do projeto: trocar de branch lá não quebra a rotina.
 mkdir -p "$BASE/raw" "$HOME/Library/LaunchAgents"
 rm -rf "$BASE/app.new" && mkdir -p "$BASE/app.new/lib" "$BASE/app.new/collector" "$BASE/app.new/data"
@@ -20,7 +27,7 @@ rm -rf "$BASE/app" && mv "$BASE/app.new" "$BASE/app"
 
 # Dados em uma branch só deles, para não disparar deploy a cada leitura.
 if [ ! -d "$BASE/data/.git" ]; then
-  if git ls-remote --exit-code --heads "$REMOTE" dimensian-data >/dev/null 2>&1; then
+  if [ "$BRANCH" = 0 ]; then
     git clone -q --single-branch --branch dimensian-data "$REMOTE" "$BASE/data"
   else
     git init -q "$BASE/data"
@@ -31,7 +38,7 @@ if [ ! -d "$BASE/data/.git" ]; then
   fi
 fi
 # O repositório é público: os commits de dados usam o endereço anônimo do GitHub, e não o seu e-mail.
-OWNER="$(echo "$REMOTE" | sed -E 's#^.*github\.com[:/]([^/]+)/.*#\1#')"
+OWNER="$(echo "$REMOTE" | sed -E 's#/+$##; s#^(.*[:/])?([^/:]+)/[^/]+$#\2#')"
 git -C "$BASE/data" config user.name "Coleta Dimensian"
 git -C "$BASE/data" config user.email "$OWNER@users.noreply.github.com"
 

@@ -4,24 +4,37 @@ import bosses from '@/data/dimensian/bosses.json';
 import priors from '@/data/dimensian/priors.json';
 import seed from '@/data/dimensian/seed.json';
 import { buildState, score } from './state.mjs';
+import { gameDay } from './time.mjs';
 import type { DimensianView } from './types';
 
 // O Mac publica as leituras nesta branch. Assim o site atualiza sem novo deploy.
 const SOURCE = process.env.DIMENSIAN_DATA_URL
   ?? 'https://raw.githubusercontent.com/luciano-infanti/boss-tracker/dimensian-data/published.json';
 
-async function published() {
+async function published(): Promise<string> {
   try {
     const r = await fetch(SOURCE, { next: { revalidate: 900 } });
-    if (r.ok) return await r.json();
-  } catch { /* sem rede: usa a leitura inicial que vai junto com o site */ }
-  return seed;
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = await r.text(), pub = JSON.parse(text);
+    if (!Array.isArray(pub?.readings) || !Number.isFinite(pub.birth)) throw new Error('formato inesperado');
+    return text;
+  } catch (e) {
+    // No ar, falhar faz o Next manter a última página boa. A leitura inicial só serve para o build e o desenvolvimento.
+    if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') throw new Error('Não consegui ler os dados publicados', { cause: e });
+    return JSON.stringify(seed);
+  }
 }
 
+type View = Omit<DimensianView, 'now'>;
+let last: { key: string; view: View } | null = null; // o cálculo só muda com leitura nova ou na virada do dia
+
 export const loadDimensian = cache(async (): Promise<DimensianView> => {
-  const pub = await published();
-  const cfg = { birth: pub.birth, mode: pub.mode, resetUtcHour: pub.resetUtcHour, sightings: pub.sightings };
-  const now = Date.now();
-  const state = buildState({ readings: pub.readings, bosses, priors, cfg, now }) as unknown as Omit<DimensianView, 'now' | 'score' | 'review'>;
-  return { ...state, now, score: score(pub.forecasts ?? [], state), review: pub.review ?? [] };
+  const text = await published(), now = Date.now(), key = gameDay(now) + text;
+  if (last?.key !== key) {
+    const pub = JSON.parse(text);
+    const cfg = { birth: pub.birth, mode: pub.mode, resetUtcHour: pub.resetUtcHour, sightings: pub.sightings };
+    const state = buildState({ readings: pub.readings, bosses, priors, cfg, now }) as unknown as Omit<View, 'score' | 'review'>;
+    last = { key, view: { ...state, score: score(pub.forecasts ?? [], state), review: pub.review ?? [] } };
+  }
+  return { ...last.view, now };
 });

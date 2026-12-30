@@ -10,12 +10,12 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { ingest, isDue, summary, toReading, validate } from './core.mjs';
+import { ingest, isDue, merge, summary, toReading, validate } from './core.mjs';
 
 const HOME = process.env.DIMENSIAN_HOME ?? path.join(os.homedir(), 'Library/Application Support/DimensianTracker');
 const APP = new URL('../../', import.meta.url);
 const EXT_ID = 'oflcnpgjhmhloamkcgfoghonndpigbdm';
-const PORT = 48653, WORLD = { world: 48, name: 'Dimensian' };
+const PORT = Number(process.env.DIMENSIAN_PORT ?? 48653), WORLD = { world: 48, name: 'Dimensian' };
 const WAIT = Number(process.env.DIMENSIAN_WAIT ?? 90_000), WAIT_HUMAN = Number(process.env.DIMENSIAN_WAIT_HUMAN ?? 20 * 60_000);
 const DATA = path.join(HOME, 'data'), RAW = path.join(HOME, 'raw'), PUB = path.join(DATA, 'published.json');
 const flag = (f) => process.argv.includes(f);
@@ -70,33 +70,80 @@ function collect() {
   });
 }
 
-const git = (...a) => execFileSync('git', ['-C', DATA, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }).trim();
+const git = (...a) => execFileSync('git', ['-C', DATA, '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }).trim();
+const tryGit = (...a) => { try { return git(...a); } catch { return null; } };
+const FILES = ['published.json', 'vercel.json']; // a branch é pública: nada além disso sai do Mac
+const clock = () => performance.timeOrigin + performance.now();
+const olderThan = (f, ms) => { try { return clock() - fs.statSync(f).mtimeMs > ms; } catch { return false; } };
+
+function commit() {
+  const lock = path.join(DATA, '.git/index.lock');
+  if (olderThan(lock, 10 * 60_000)) fs.rmSync(lock, { force: true }); // sobra de um git interrompido
+  const files = FILES.filter((f) => fs.existsSync(path.join(DATA, f)));
+  git('add', '--', ...files);
+  if (git('diff', '--cached', '--name-only')) git('commit', '-q', '-m', `leitura ${new Date().toISOString().slice(0, 16)}Z`);
+}
+
 function publish() {
-  git('add', '-A');
-  if (git('status', '--porcelain')) git('commit', '-q', '-m', `leitura ${new Date().toISOString().slice(0, 16)}Z`);
+  commit();
   if (!git('remote')) return;
-  git('push', '-q', 'origin', 'HEAD:dimensian-data');
+  const push = () => git('push', '-q', 'origin', 'HEAD:dimensian-data');
+  try { push(); } catch (e) {
+    // Outro lugar gravou na branch: junta as leituras dos dois e envia por cima. Nunca força.
+    if (tryGit('fetch', '-q', 'origin', 'dimensian-data') === null) throw e;
+    let theirs = {};
+    try { theirs = JSON.parse(git('show', 'FETCH_HEAD:published.json')); } catch { /* de lá só vem o histórico do git */ }
+    const ours = json(PUB);
+    git('reset', '-q', 'FETCH_HEAD');
+    tryGit('checkout', '-q', 'FETCH_HEAD', '--', 'vercel.json');
+    save(PUB, merge(theirs, ours));
+    commit();
+    push();
+  }
+}
+
+/** Há leitura gravada que ainda não chegou ao GitHub? Responde sem usar a rede. */
+const unsent = () => !!tryGit('remote') && tryGit('rev-parse', '-q', '--verify', 'HEAD') !== null
+  && (tryGit('rev-list', '--count', 'refs/remotes/origin/dimensian-data..HEAD') !== '0' || !!tryGit('diff', '--name-only', 'HEAD', '--', 'published.json'));
+
+/** O arquivo publicado. Se estiver ilegível, volta para a última versão gravada no git. */
+function loadPub() {
+  const good = (x) => { if (!Array.isArray(x?.readings) || !Number.isFinite(x.birth)) throw new Error('formato'); return x; };
+  try { return good(json(PUB)); } catch { /* tenta o git */ }
+  try { const x = good(JSON.parse(git('show', 'HEAD:published.json'))); log('published.json ilegível; usei a última versão gravada no git'); return x; } catch { /* sem cópia */ }
+  if (flag('--rebuild')) return json(new URL('data/dimensian/seed.json', APP));
+  throw new Error('O arquivo de leituras está ilegível. Rode a rotina com --rebuild para refazer a partir dos arquivos brutos.');
+}
+
+function rebuild(pub, bosses) {
+  const byTime = new Map(pub.readings.map((r) => [r.t, r]));
+  for (const f of fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((x) => x.endsWith('.json.gz')).sort() : []) {
+    try {
+      const { t, entries } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(RAW, f))));
+      byTime.set(t, toReading(entries, bosses, t).reading);
+    } catch { log('arquivo bruto ilegível, ignorado:', f); }
+  }
+  return { ...pub, readings: [...byTime.values()].sort((a, b) => a.t - b.t) };
 }
 
 async function main() {
   const bosses = json(new URL('data/dimensian/bosses.json', APP)), priors = json(new URL('data/dimensian/priors.json', APP));
-  let pub = json(PUB);
+  const pub = loadPub();
   if (flag('--publish')) return publish();
   if (flag('--rebuild')) {
-    const seed = json(new URL('data/dimensian/seed.json', APP)), forecasts = pub.forecasts;
-    pub = { ...pub, readings: seed.readings };
-    for (const f of fs.readdirSync(RAW).filter((x) => x.endsWith('.json.gz')).sort()) {
-      const { t, entries } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(RAW, f))));
-      pub.readings.push(toReading(entries, bosses, t).reading);
-    }
-    save(PUB, { ...pub, forecasts });
-    log('refeito com', pub.readings.length, 'leituras');
+    const next = rebuild(pub, bosses);
+    save(PUB, next);
+    log('refeito com', next.readings.length, 'leituras');
     return publish();
   }
-  if (!flag('--force') && !isDue(pub.readings, Date.now())) return log('nada pendente');
+  if (!flag('--force') && !isDue(pub.readings, Date.now())) {
+    log('nada pendente');
+    if (unsent()) try { publish(); log('enviei o que tinha ficado para trás'); } catch (e) { log('ainda não consegui enviar:', e.stderr ?? e.message); }
+    return;
+  }
 
   const { t, entries } = await collect();
-  const problem = validate(entries, pub.readings.at(-1), t);
+  const problem = validate(entries, pub.readings.filter((r) => r.t < t).at(-1), t);
   if (problem) throw new Error(`Leitura recusada. ${problem}`);
   fs.mkdirSync(RAW, { recursive: true });
   fs.writeFileSync(path.join(RAW, `${new Date(t).toISOString().slice(0, 19).replace(/:/g, '')}Z.json.gz`), zlib.gzipSync(JSON.stringify({ t, entries })));
@@ -109,9 +156,18 @@ async function main() {
 }
 
 const LOCK = path.join(HOME, 'lock');
-const running = () => { try { process.kill(Number(fs.readFileSync(LOCK, 'utf8')), 0); return true; } catch { return false; } };
+/** Uma rotina por vez. O número do processo pode ser reaproveitado depois de um desligamento, então trava velha não vale. */
+function acquire() {
+  for (let i = 0; i < 2; i++) {
+    try { fs.writeFileSync(LOCK, String(process.pid), { flag: 'wx' }); return true; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    let alive = false;
+    try { const pid = Number(fs.readFileSync(LOCK, 'utf8')); alive = pid > 0 && process.kill(pid, 0); } catch { /* processo não existe mais */ }
+    if (alive && !olderThan(LOCK, WAIT_HUMAN + 10 * 60_000)) return false;
+    fs.rmSync(LOCK, { force: true });
+  }
+  return false;
+}
 try {
-  if (running()) { log('outra coleta em andamento'); process.exit(0); }
-  fs.writeFileSync(LOCK, String(process.pid));
-  await main();
-} catch (e) { log('ERRO', e.stack); notify(e.message); process.exitCode = 1; } finally { fs.rmSync(LOCK, { force: true }); }
+  if (!acquire()) { log('outra coleta em andamento'); process.exit(0); }
+  try { await main(); } finally { fs.rmSync(LOCK, { force: true }); }
+} catch (e) { log('ERRO', e.stack); notify(e.message); process.exitCode = 1; }

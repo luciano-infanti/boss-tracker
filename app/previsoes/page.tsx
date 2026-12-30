@@ -1,8 +1,42 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import ForecastList, { type ForecastRow } from '@/components/ForecastList';
+import Status from '@/components/Status';
+import { br, diedOn, pct } from '@/lib/dimensian/format';
+import { loadDimensian } from '@/lib/dimensian/load';
 
-import PredictionsPageClient from './PredictionsPageClient';
+export const revalidate = 900;
+export const metadata: Metadata = { title: 'Previsões' };
 
-export const revalidate = 3600;
+export default async function ForecastPage() {
+  const s = await loadDimensian();
+  const rows: ForecastRow[] = s.bosses.flatMap(({ name, slug, image, kills, last, forecast }) => (forecast ? [{ name, slug, image, last, forecast, dead: diedOn({ kills }, s.today) }] : []));
+  const none = (why: string) => s.bosses.filter((b) => !b.forecast && b.why === why);
 
-export default function UpcomingPage() {
-    return <PredictionsPageClient />;
+  return (
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-2xl font-bold text-white">Previsões</h1>
+        <p className="mt-1 text-sm text-secondary">Chance de cada boss morrer hoje, {br(s.today)}, até o server save das 10h. A faixa mostra os próximos 14 dias: quanto mais clara, maior a chance.</p>
+      </header>
+      <Status view={s} />
+      <ForecastList bosses={rows} today={s.today} />
+      <section>
+        <h2 className="mb-2 font-semibold text-white">Acerto</h2>
+        <p className="text-sm text-secondary">
+          {s.score.kills >= 20
+            ? <>Os 10 bosses mais prováveis de cada dia incluíram <strong className="text-white">{pct(s.score.top10Rate ?? 0)}</strong> das {s.score.kills} mortes, em {s.score.days} dias.</>
+            : <>Ainda há poucas mortes para medir: {s.score.kills} de 20.</>} A previsão é gravada antes do resultado.
+        </p>
+      </section>
+      <section>
+        <h2 className="mb-2 font-semibold text-white">Sem previsão</h2>
+        {([['sem-historico', 'Falta histórico. A previsão começa com 4 mortes no Dimensian'], ['mecanica', 'Dependem de mecânica ou evento, e não de tempo']] as const).map(([why, label]) => (
+          <p key={why} className="mb-2 text-sm text-secondary">
+            {label}: {none(why).map((b, i) => <span key={b.slug}>{i > 0 && ', '}<Link href={`/boss/${b.slug}`} className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white" prefetch={false}>{b.name}</Link></span>)}.
+          </p>
+        ))}
+      </section>
+    </div>
+  );
 }

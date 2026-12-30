@@ -1,55 +1,25 @@
-# RubinOT Boss Tracker - Deployment Guide
+# Bosses do Dimensian
 
-## Option 1: Deploy via GitHub (Recommended)
+Mortes e previsões dos bosses raros do mundo Dimensian, no RubinOT.
 
-1. Create a new GitHub repository
-2. Push this code:
-   ```bash
-   git remote add origin YOUR_GITHUB_REPO_URL
-   git push -u origin master
-   ```
-3. Go to [vercel.com/new](https://vercel.com/new)
-4. Import your GitHub repository
-5. Vercel will auto-detect Next.js and deploy
+- `/` lista todos os bosses. `/previsoes` mostra a chance de cada um. `/boss/[slug]` traz o calendário de mortes e a curva.
+- A coleta roda no Mac, às 9:50 e às 10:20: veja [collector/dimensian](collector/dimensian/README.md). Ela publica na branch `dimensian-data`, e o site relê a cada 15 minutos.
 
-## Option 2: Deploy via Vercel CLI (Local)
+## Onde fica cada coisa
 
-1. Install Vercel CLI: `npm i -g vercel`
-2. Login: `vercel login`
-3. Deploy: `vercel` (from project directory)
-4. Follow the prompts
+| Pasta | O que tem |
+| --- | --- |
+| `lib/dimensian` | Cálculo das mortes (`infer`), previsão (`model`) e estado do site (`state`) |
+| `data/dimensian` | Lista de bosses, histórico resumido por boss e leitura inicial |
+| `data/history.json` | Mortes de 14 mundos antigos, ponto de partida da previsão |
+| `collector/dimensian` | Extensão do Chrome, rotina do Mac e instalador |
 
-## Option 3: Direct Upload
+## Comandos
 
-1. Go to [vercel.com/new](https://vercel.com/new)
-2. Click "Deploy" → "Import Project"
-3. Upload this directory as a zip
-
-## Project Structure
-
+```bash
+npm run dev        # site local
+npm test           # testes do cálculo, dos dados e da coleta
+npm run test:e2e   # testes do site em um navegador de verdade
+npm run backtest   # mede a previsão no histórico
+npm run priors     # refaz o resumo do histórico depois de mudar a lista
 ```
-boss-tracker/
-├── app/                    # Next.js app directory
-│   ├── layout.tsx         # Root layout
-│   ├── page.tsx           # Global dashboard
-│   ├── world/[worldName]/ # Dynamic world pages
-│   └── globals.css
-├── components/            # React components
-├── context/              # State management
-├── utils/                # Parser utilities
-├── types/                # TypeScript types
-└── package.json
-
-```
-
-## How to Use
-
-1. Upload `.txt` files using the "Upload Data" button
-2. Files are stored in browser's localStorage
-3. Navigate between Global Stats and individual worlds
-4. Search and sort bosses as needed
-
-## File Formats Expected
-
-- Single world: `RubinOT_Kills_[WorldName].txt`
-- Combined stats: `RubinOT_Kills_ALL_WORLDS_COMBINED.txt`
