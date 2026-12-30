@@ -2,6 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html { color-scheme: dark; }
+html { color-scheme: dark; scroll-padding-top: 4.5rem; }
 body { @apply bg-background text-primary antialiased; }
 :focus-visible { @apply outline outline-2 outline-offset-2 outline-purple-400; }

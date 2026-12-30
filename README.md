@@ -18,7 +18,8 @@ Mortes e previsões dos bosses raros do mundo Dimensian, no RubinOT.
 
 ```bash
 npm run dev        # site local
-npm test           # testes
+npm test           # testes do cálculo, dos dados e da coleta
+npm run test:e2e   # testes do site em um navegador de verdade
 npm run backtest   # mede a previsão no histórico
 npm run priors     # refaz o resumo do histórico depois de mudar a lista
 ```

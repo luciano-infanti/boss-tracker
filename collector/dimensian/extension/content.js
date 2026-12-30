@@ -17,6 +17,9 @@ const send = (m) => new Promise((ok) => chrome.runtime.sendMessage(m, (r) => ok(
     const text = await res.text();
     let data;
     try { data = JSON.parse(text); } catch {
+      if (!res.headers.get('cf-mitigated') && !/challenge-platform|just a moment|um momento/i.test(text)) {
+        return void send({ type: 'error', message: `O Rubinot está fora do ar ou com erro (HTTP ${res.status}). Tento de novo no próximo horário.` });
+      }
       // A API pode ser desafiada mesmo com a página aberta. Recarrega uma vez para o desafio aparecer na tela.
       await send({ type: 'challenge', status: res.status });
       if (!sessionStorage.getItem('coleta-recarregou')) { sessionStorage.setItem('coleta-recarregou', '1'); setTimeout(() => location.reload(), 2000); }
@@ -26,6 +29,6 @@ const send = (m) => new Promise((ok) => chrome.runtime.sendMessage(m, (r) => ok(
     sessionStorage.removeItem('coleta-recarregou');
     await send({ type: 'reading', id: job.id, t: Date.now(), entries: data.entries.map((e) => [e.race_name, e.creatures_killed_24h, e.creatures_killed_7d]) });
   } catch (e) {
-    await send({ type: 'error', message: `Falha ao ler o Rubinot: ${e.message}` });
+    await send({ type: 'error', message: e instanceof TypeError ? 'Não consegui falar com o Rubinot. Confira a internet; tento de novo no próximo horário.' : `Falha ao ler o Rubinot: ${e.message}` });
   }
 })();

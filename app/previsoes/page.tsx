@@ -33,7 +33,7 @@ export default async function ForecastPage() {
         <h2 className="mb-2 font-semibold text-white">Sem previsão</h2>
         {([['sem-historico', 'Falta histórico. A previsão começa com 4 mortes no Dimensian'], ['mecanica', 'Dependem de mecânica ou evento, e não de tempo']] as const).map(([why, label]) => (
           <p key={why} className="mb-2 text-sm text-secondary">
-            {label}: {none(why).map((b, i) => <span key={b.slug}>{i > 0 && ', '}<Link href={`/boss/${b.slug}`} className="text-white hover:underline">{b.name}</Link></span>)}.
+            {label}: {none(why).map((b, i) => <span key={b.slug}>{i > 0 && ', '}<Link href={`/boss/${b.slug}`} className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white" prefetch={false}>{b.name}</Link></span>)}.
           </p>
         ))}
       </section>

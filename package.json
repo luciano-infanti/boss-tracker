@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test 'lib/**/*.test.mjs' 'collector/**/*.test.mjs'",
+    "test": "node --test 'lib/**/*.test.mjs' 'data/**/*.test.mjs' 'collector/**/*.test.mjs'",
     "priors": "node scripts/dimensian/build-priors.mjs",
-    "backtest": "node scripts/dimensian/backtest.mjs"
+    "backtest": "node scripts/dimensian/backtest.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",
@@ -18,6 +19,7 @@
     "react-dom": "^19.2.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.8.4",
     "@types/react": "^18.3.12",

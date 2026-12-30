@@ -1,12 +1,11 @@
 // Esconde um mundo por vez e prevê suas mortes, dia a dia. Uso: node scripts/dimensian/backtest.mjs [fração de dias perdidos]
 import fs from 'node:fs';
-import { loadHistory } from './history.mjs';
+import { countPrior, loadHistory } from './history.mjs';
 import { norm } from '../../lib/dimensian/infer.mjs';
-import { DEFAULTS, MAX_AGE, emptyCounts, filter, fit, hazard } from '../../lib/dimensian/model.mjs';
+import { DEFAULTS, MAX_AGE, filter, fit, hazard } from '../../lib/dimensian/model.mjs';
 
 const H = loadHistory();
 const list = JSON.parse(fs.readFileSync(new URL('../../data/dimensian/bosses.json', import.meta.url))).filter((b) => b.kind === 'tempo').map((b) => norm(b.name));
-const count = (seqs) => { const c = emptyCounts(); const flat = new Float64Array(MAX_AGE + 1).fill(0.1); for (const s of seqs) filter(s, flat, s.open.length, c); return c; };
 let seed = 11; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 export function run({ opt = DEFAULTS, miss = 0, refit = 14, naive = false, worlds = null } = {}) {
@@ -15,7 +14,7 @@ export function run({ opt = DEFAULTS, miss = 0, refit = 14, naive = false, world
     if (worlds && !worlds.includes(w)) continue;
     const s = H[b][w], tr = Object.entries(H[b]).filter(([x]) => x !== w).map(([, x]) => x);
     if (tr.reduce((t, x) => t + x.spans.length, 0) < 5) continue;
-    const prior = count(tr), kill = new Set(s.spans.map((x) => x.a));
+    const prior = countPrior(tr), kill = new Set(s.spans.map((x) => x.a));
     // apaga dias ao acaso: a morte vira "em algum dia deste intervalo"
     const lost = s.open.map(() => rnd() < miss);
     const known = s.open.map((o, i) => (o ? Infinity : i)), spans = []; // known[i]: dia em que soubemos que i não teve morte

@@ -3,6 +3,7 @@ import BossList from '@/components/BossList';
 import Status from '@/components/Status';
 import { br, diedOn, when } from '@/lib/dimensian/format';
 import { loadDimensian } from '@/lib/dimensian/load';
+import { gameDay, snap } from '@/lib/dimensian/time.mjs';
 import type { BossView, DayStatus } from '@/lib/dimensian/types';
 
 export const revalidate = 900;
@@ -16,7 +17,7 @@ const DAY: Record<DayStatus, [string, string]> = {
   aberto: ['bg-white/15', 'em andamento'],
 };
 
-function Killed({ day, bosses, label }: { day: string; bosses: BossView[]; label: string }) {
+function Killed({ day, bosses, label, empty = 'Nenhuma morte confirmada.' }: { day: string; bosses: BossView[]; label: string; empty?: string }) {
   const dead = bosses.filter((b) => diedOn(b, day));
   const maybe = bosses.filter((b) => !dead.includes(b) && b.kills.some((k) => k.days[0] <= day && k.days[1] >= day));
   return (
@@ -26,13 +27,13 @@ function Killed({ day, bosses, label }: { day: string; bosses: BossView[]; label
         <ul className="flex flex-wrap gap-2">
           {dead.map((b) => (
             <li key={b.slug}>
-              <Link href={`/boss/${b.slug}`} className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pl-2 pr-3 text-sm text-white hover:bg-surface-hover">
-                <img src={b.image} alt="" className="h-8 w-8 object-contain" />{b.name}
+              <Link href={`/boss/${b.slug}`} prefetch={false} className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pl-2 pr-3 text-sm text-white hover:bg-surface-hover">
+                <img src={b.image} alt="" loading="lazy" className="h-8 w-8 object-contain" />{b.name}
               </Link>
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-secondary">Nenhuma morte confirmada.</p>}
+      ) : <p className="text-sm text-secondary">{empty}</p>}
       {!!maybe.length && <p className="mt-3 text-sm text-secondary">Podem ter morrido nesse dia, sem data exata: {maybe.map((b) => b.name).join(', ')}.</p>}
     </section>
   );
@@ -40,7 +41,9 @@ function Killed({ day, bosses, label }: { day: string; bosses: BossView[]; label
 
 export default async function HomePage() {
   const s = await loadDimensian();
-  const closed = s.coverage.filter((c) => !['aberto', 'sem-leitura'].includes(c.status)).at(-1)?.day;
+  // o dia mais recente antes de hoje de que já sabemos algo: lido até o fim, ou com morte confirmada
+  const previous = s.coverage.filter((c) => c.day < s.today && (c.status !== 'sem-leitura' || s.bosses.some((b) => diedOn(b, c.day)))).at(-1)?.day;
+  const readToday = s.lastReading !== null && gameDay(snap(s.lastReading)) >= gameDay(s.now);
   const days = s.coverage.slice(-30);
   const rows = s.bosses.map(({ name, slug, image, kills, last, forecast }) => ({ name, slug, image, kills, last, today: forecast?.today ?? null, dead: diedOn({ kills }, s.today) }));
 
@@ -51,8 +54,8 @@ export default async function HomePage() {
         <p className="mt-1 text-sm text-secondary">{s.lastReading ? `Última leitura em ${when(s.lastReading)}.` : 'Nenhuma leitura ainda.'} Cada dia vai das 10h às 10h do dia seguinte.</p>
       </header>
       <Status view={s} gaps />
-      <Killed day={s.today} bosses={s.bosses} label={`Mortos hoje, ${br(s.today)}, até agora`} />
-      {closed && <Killed day={closed} bosses={s.bosses} label={`Mortos em ${br(closed)}`} />}
+      <Killed day={s.today} bosses={s.bosses} label={`Mortos hoje, ${br(s.today)}, até agora`} empty={readToday ? undefined : 'Ainda sem leitura hoje.'} />
+      {previous && <Killed day={previous} bosses={s.bosses} label={`Mortos em ${br(previous)}`} />}
       <section>
         <h2 className="mb-3 font-semibold text-white">Todos os bosses</h2>
         <BossList bosses={rows} />

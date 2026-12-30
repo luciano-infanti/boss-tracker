@@ -36,8 +36,8 @@ export default function CurveChart({ start, curve: all }: { start: string; curve
         })}
       </svg>
       <div className="relative mt-1 h-4 text-[11px] text-secondary tabular-nums" aria-hidden>
-        {[0, 7, 14, 21, 28, 35, 42].filter((k) => k < curve.length - 1).map((k) => (
-          <span key={k} className={`absolute ${k ? '-translate-x-1/2' : ''}`} style={{ left: `${k ? ((k + 0.5) / curve.length) * 100 : 0}%` }}>{br(day(k))}</span>
+        {[0, 7, 14, 21, 28, 35, 42].filter((k) => k < curve.length - 3).map((k) => (
+          <span key={k} className="absolute" style={{ left: `${(k / curve.length) * 100}%` }}>{br(day(k))}</span>
         ))}
       </div>
     </figure>

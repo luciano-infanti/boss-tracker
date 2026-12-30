@@ -27,7 +27,7 @@ export default function Status({ view: s, gaps = false }: { view: DimensianView;
         A coleta ficou {gap.missed} {gap.missed === 1 ? 'dia' : 'dias'} parada, de {when(gap.from)} a {when(gap.to)}.
         {gap.lost && ' Passou de 7 dias, então parte desse período ficou sem dados.'}
       </p>
-      {gap.found.length ? (
+      {!!gap.found.length && (
         <dl className="mt-2 space-y-2">
           {byDate(gap.found).map(([date, names]) => (
             <div key={date} className="md:flex md:gap-3">
@@ -36,7 +36,9 @@ export default function Status({ view: s, gaps = false }: { view: DimensianView;
             </div>
           ))}
         </dl>
-      ) : <p className="mt-1 text-secondary">Nenhum boss da lista morreu nesse tempo.</p>}
+      )}
+      {!!gap.maybe.length && <p className="mt-2 text-secondary">{gap.found.length ? 'Também podem ter morrido' : 'Podem ter morrido'}, sem certeza: {gap.maybe.map((b) => b.name).join(', ')}.</p>}
+      {!gap.found.length && !gap.maybe.length && !gap.lost && <p className="mt-1 text-secondary">Nenhum boss da lista morreu nesse tempo.</p>}
     </section>
   );
 }

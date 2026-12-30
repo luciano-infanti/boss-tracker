@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import type { BossView } from '@/lib/dimensian/types';
 import { fold, killCount, killText, pct } from '@/lib/dimensian/format';
+import { useUrlState } from '@/lib/useUrlState';
 import Search from './Search';
 import Tabs from './Tabs';
 
@@ -12,7 +12,7 @@ type Filter = 'todos' | 'mortos' | 'nunca';
 
 /** Todos os bosses da lista. Quem morreu por último vem primeiro. */
 export default function BossList({ bosses }: { bosses: BossRow[] }) {
-  const [q, setQ] = useState(''), [filter, setFilter] = useState<Filter>('todos');
+  const [q, setQ] = useUrlState<string>('q', ''), [filter, setFilter] = useUrlState<Filter>('filtro', 'todos', ['todos', 'mortos', 'nunca']);
   const n = { mortos: bosses.filter((b) => b.last).length, todos: bosses.length };
   const rows = bosses
     .filter((b) => filter === 'todos' || (filter === 'mortos') === !!b.last)
@@ -29,7 +29,7 @@ export default function BossList({ bosses }: { bosses: BossRow[] }) {
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {rows.map((b) => (
           <li key={b.slug}>
-            <Link href={`/boss/${b.slug}`} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 hover:bg-surface-hover md:grid-cols-[48px_minmax(0,1.4fr)_minmax(0,1fr)_110px]">
+            <Link href={`/boss/${b.slug}`} prefetch={false} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 hover:bg-surface-hover focus-visible:-outline-offset-2 md:grid-cols-[48px_minmax(0,1.4fr)_minmax(0,1fr)_110px]">
               <span className="flex h-12 w-12 items-center justify-center"><img src={b.image} alt="" loading="lazy" className="max-h-12 max-w-12 object-contain" /></span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-white">{b.name}</span>

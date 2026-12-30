@@ -2,6 +2,7 @@
 // data/history.json: { mundo: { boss: ['2025-11-10', ...] } }
 import fs from 'node:fs';
 import { norm } from '../../lib/dimensian/infer.mjs';
+import { MAX_AGE, emptyCounts, filter, hazard } from '../../lib/dimensian/model.mjs';
 import { keyToDay } from '../../lib/dimensian/time.mjs';
 
 export function loadHistory(file = new URL('../../data/history.json', import.meta.url)) {
@@ -24,4 +25,15 @@ export function loadHistory(file = new URL('../../data/history.json', import.met
     }
   }
   return out;
+}
+
+/** Mortes e exposições por idade. Os dias em que a coleta falhou usam a curva do próprio boss, refeita duas vezes, e não um chute igual para todos. */
+export function countPrior(seqs) {
+  let h = new Float64Array(MAX_AGE + 1).fill(0.1), c;
+  for (let i = 0; i < 3; i++) {
+    c = emptyCounts();
+    for (const s of seqs) filter(s, h, s.open.length, c);
+    h = hazard(c.E, c.N);
+  }
+  return c;
 }

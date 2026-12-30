@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Confidence from '@/components/Confidence';
 import CurveChart from '@/components/CurveChart';
 import bosses from '@/data/dimensian/bosses.json';
-import { br, killText, pct, windowText } from '@/lib/dimensian/format';
+import { br, diedOn, killText, pct, windowText } from '@/lib/dimensian/format';
 import { loadDimensian } from '@/lib/dimensian/load';
 
 export const revalidate = 900;
@@ -30,11 +30,11 @@ export default async function BossPage({ params }: Props) {
   const status = new Map(s.coverage.map((c) => [c.day, c.status]));
   const months = [...new Set(s.coverage.map((c) => c.day.slice(0, 7)))].slice(-3);
   const mark = (day: string) => {
-    if (b.kills.some((k) => k.days[0] === day && k.days[1] === day)) return ['bg-purple-500 text-white font-semibold', 'morreu'];
+    if (diedOn(b, day)) return ['bg-purple-600 text-white font-semibold', 'morreu'];
     if (b.kills.some((k) => k.days[0] <= day && k.days[1] >= day)) return ['border border-dashed border-purple-400 text-white', 'pode ter morrido neste dia'];
     const st = status.get(day);
-    if (!st) return ['text-white/20', 'fora do período'];
-    if (st === 'sem-dados' || st === 'sem-leitura' || st === 'aberto') return ['text-white/40', st === 'aberto' ? 'em andamento' : 'sem dados'];
+    if (!st) return ['text-white/60', 'fora do período'];
+    if (st === 'sem-dados' || st === 'sem-leitura' || st === 'aberto') return ['text-white/60', st === 'aberto' ? 'em andamento' : 'sem dados'];
     return ['bg-white/5 text-secondary', 'não morreu'];
   };
 
@@ -56,7 +56,7 @@ export default async function BossPage({ params }: Props) {
       {f ? (
         <section className="rounded-xl border border-border bg-surface p-5 space-y-5">
           <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[['Hoje', pct(f.today)], ['Próximos 3 dias', pct(f.next3)], ['Mais provável (50%)', windowText(f.p50)], ['Faixa ampla (80%)', windowText(f.p80)]].map(([k, v]) => (
+            {[['Hoje', diedOn(b, s.today) ? 'Morto hoje' : pct(f.today)], ['Próximos 3 dias', pct(f.next3)], ['Mais provável (50%)', windowText(f.p50)], ['Faixa ampla (80%)', windowText(f.p80)]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-secondary">{k}</dt><dd className="mt-1 text-lg font-semibold text-white tabular-nums">{v}</dd></div>
             ))}
           </dl>
@@ -84,6 +84,7 @@ export default async function BossPage({ params }: Props) {
             return (
               <div key={m}>
                 <h3 className="mb-2 text-sm text-secondary">{MONTHS[mo - 1]} {y}</h3>
+                <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] text-secondary" aria-hidden>{[...'DSTQQSS'].map((d, i) => <span key={i}>{d}</span>)}</div>
                 <ol className="grid grid-cols-7 gap-1">
                   {Array.from({ length: n }, (_, i) => {
                     const day = `${m}-${String(i + 1).padStart(2, '0')}`, [cls, label] = mark(day);
@@ -94,7 +95,7 @@ export default async function BossPage({ params }: Props) {
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-secondary">Cada dia vai das 10h às 10h do dia seguinte. Contorno tracejado: morreu em algum desses dias, sem saber qual, porque a coleta não rodou.</p>
+        <p className="mt-3 text-xs text-secondary">Cada dia vai das 10h às 10h do dia seguinte. Roxo: morreu nesse dia. Contorno tracejado: morreu em algum desses dias, sem saber qual.</p>
       </section>
 
       {!!b.loot?.length && <section><h2 className="mb-2 text-base font-semibold text-white">Loot</h2><p className="text-sm text-secondary">{b.loot.join(', ')}</p></section>}

@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import type { BossView, Forecast } from '@/lib/dimensian/types';
 import { addDays, br, fold, killText, pct, windowText } from '@/lib/dimensian/format';
+import { useUrlState } from '@/lib/useUrlState';
 import Confidence from './Confidence';
 import Search from './Search';
 import Tabs from './Tabs';
@@ -28,7 +28,7 @@ function Strip({ today, forecast: f }: { today: string; forecast: Forecast }) {
 }
 
 export default function ForecastList({ bosses, today }: { bosses: ForecastRow[]; today: string }) {
-  const [q, setQ] = useState(''), [sort, setSort] = useState<'today' | 'next3' | 'level'>('today');
+  const [q, setQ] = useUrlState<string>('q', ''), [sort, setSort] = useUrlState<'today' | 'next3' | 'level'>('ordem', 'today', ['today', 'next3', 'level']);
   const rows = bosses.filter((b) => fold(b.name).includes(fold(q))).sort((a, b) => {
     const x = a.forecast, y = b.forecast;
     return (sort === 'level' ? ORDER[y.level] - ORDER[x.level] || y.intervals - x.intervals : sort === 'next3' ? y.next3 - x.next3 : 0)
@@ -43,7 +43,7 @@ export default function ForecastList({ bosses, today }: { bosses: ForecastRow[];
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {rows.map((b) => (
           <li key={b.slug}>
-            <Link href={`/boss/${b.slug}`} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-hover md:grid-cols-[48px_minmax(0,1fr)_minmax(0,1.3fr)_90px]">
+            <Link href={`/boss/${b.slug}`} prefetch={false} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-hover focus-visible:-outline-offset-2 md:grid-cols-[48px_minmax(0,1fr)_minmax(0,1.3fr)_90px]">
               <span className="flex h-12 w-12 items-center justify-center"><img src={b.image} alt="" loading="lazy" className="max-h-12 max-w-12 object-contain" /></span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-white">{b.name}</span>
