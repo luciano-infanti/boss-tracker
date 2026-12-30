@@ -1,0 +1,28 @@
+# Coleta do Dimensian
+
+Lê as mortes da última 24h e dos últimos 7 dias em https://rubinot.com.br/killstats, no Chrome do próprio Mac, e publica em uma branch separada (`dimensian-data`) que o site consome.
+
+## Instalar
+
+```bash
+bash collector/dimensian/install.sh
+```
+
+O instalador mostra três passos que precisam ser feitos à mão:
+
+1. Carregar a extensão em `chrome://extensions` (Modo do desenvolvedor, "Carregar sem compactação").
+2. Agendar o Mac para acordar às 9:45: `sudo pmset repeat wakeorpoweron MTWRFSU 09:45:00`.
+3. Rodar uma coleta de teste.
+
+## Como funciona
+
+- Roda às 9:50, com novas tentativas às 9:53 e 9:56 se a primeira falhar. Às 10:20 roda de novo para conferir a virada do server save.
+- Se o Mac estava desligado, roda quando ele voltar.
+- Se o Cloudflare pedir verificação, aparece uma notificação e a coleta espera até 20 minutos. A verificação é sempre feita por você, nunca pelo script.
+- Se ficou dias parado, a leitura seguinte compara os totais com a última e calcula quantas mortes houve no intervalo. Com 1 dia perdido, o dia sai exato. Com mais, a quantidade é certa e a data vira uma faixa. Depois de 7 dias, o que saiu da janela fica como "sem dados", e não como zero.
+
+## Remover
+
+```bash
+bash collector/dimensian/uninstall.sh
+```
