@@ -19,3 +19,11 @@ export const LEVEL: Record<Level, { label: string; hint: string; dots: number }>
   boa: { label: 'Boa', hint: '4 intervalos ou mais no Dimensian', dots: 3 },
   alta: { label: 'Alta', hint: '10 intervalos ou mais no Dimensian', dots: 4 },
 };
+/** Para busca: sem acento, sem maiúscula, sem apóstrofo. */
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f'’`]/g, '').toLowerCase().trim();
+export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
+export const killCount = (kills: Kill[]) => {
+  const lo = kills.reduce((s, k) => s + k.lo, 0), open = kills.some((k) => k.hi !== k.lo);
+  return `${lo}${open ? ' ou mais' : ''} ${lo === 1 && !open ? 'morte' : 'mortes'}`;
+};
+export const diedOn = (b: { kills: Kill[] }, day: string) => b.kills.some((k) => k.days[0] === day && k.days[1] === day);

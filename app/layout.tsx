@@ -1,82 +1,28 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { Analytics } from "@vercel/analytics/next";
+import { Analytics } from '@vercel/analytics/next';
+import Nav from '@/components/Nav';
 import './globals.css';
-import { DataProvider } from '@/context/DataContext';
-import { WorldProvider } from '@/context/WorldContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import WorldSidebar from '@/components/WorldSidebar';
-
 
 const inter = Inter({ subsets: ['latin'] });
 
+const title = 'Bosses do Dimensian', description = 'Mortes e previsões dos bosses raros do Dimensian, no RubinOT.';
 export const metadata: Metadata = {
-  title: 'RubinOT Boss Tracker',
-  description: 'Track boss spawns and kills across all worlds',
-  openGraph: {
-    title: 'RubinOT Boss Tracker',
-    description: 'Track boss spawns and kills across all worlds',
-    url: 'https://rubinot-boss-tracker.vercel.app',
-    siteName: 'RubinOT Boss Tracker',
-    images: [
-      {
-        url: '/icon.png',
-        width: 800,
-        height: 600,
-        alt: 'RubinOT Boss Tracker Logo',
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'RubinOT Boss Tracker',
-    description: 'Track boss spawns and kills across all worlds',
-    images: ['/icon.png'],
-  },
+  metadataBase: new URL('https://boss-tracker-three.vercel.app'),
+  title: { default: title, template: '%s | Dimensian' },
+  description,
+  openGraph: { title, description, url: '/', siteName: title, images: ['/icon.png'], locale: 'pt_BR', type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.className} text-white relative min-h-screen flex flex-col`}>
-        {/* Global Background Image */}
-        <div
-          className="fixed inset-0 z-[-1]"
-          style={{
-            backgroundImage: 'url("/background.png")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            opacity: 0.3
-          }}
-        />
-
-
-
-        <DataProvider>
-          <WorldProvider>
-            <div className="relative flex flex-col min-h-screen">
-              {/* Top Navigation */}
-              <Header />
-
-              {/* Fixed Sidebar (renders its own fixed positioning) */}
-              <WorldSidebar />
-
-              {/* Main Content Area — offset by sidebar width on desktop */}
-              <main className="flex-1 overflow-y-auto bg-transparent relative md:ml-[260px]">
-                <div className="max-w-7xl mx-auto px-4 py-8 md:px-8 md:py-12">
-                  {children}
-                </div>
-
-                {/* Footer */}
-                <Footer />
-              </main>
-            </div>
-          </WorldProvider>
-        </DataProvider>
+    <html lang="pt-BR">
+      <body className={`${inter.className} min-h-screen`}>
+        <Nav />
+        <main className="mx-auto max-w-5xl px-4 py-8 md:py-10">{children}</main>
+        <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-secondary">
+          Mortes: <a className="underline hover:text-white" href="https://rubinot.com.br/killstats" target="_blank" rel="noopener noreferrer">kill statistics do RubinOT</a>. Imagens: <a className="underline hover:text-white" href="https://tibia.fandom.com" target="_blank" rel="noopener noreferrer">TibiaWiki</a>.
+        </footer>
         <Analytics />
       </body>
     </html>
