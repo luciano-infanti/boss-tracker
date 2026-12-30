@@ -67,8 +67,9 @@ describe('rotina', { concurrency: 4 }, () => {
       idle('2027-01-10T10:20:10-03:00', '2027-01-11T09:49:59-03:00'),
       idle('2027-01-10T09:50:10-03:00', '2027-01-10T10:00:00-03:00'),
       due('2027-01-09T10:20:10-03:00', '2027-01-10T09:50:00-03:00'),
-      due('2027-01-10T09:50:10-03:00', '2027-01-10T10:20:00-03:00'),
-      due('2027-01-10T09:50:10-03:00', '2027-01-11T00:00:30-03:00'),
+      idle('2027-01-10T09:50:10-03:00', '2027-01-10T10:20:00-03:00'), // às 10h20 só tenta de novo se a das 9h50 falhou
+      idle('2027-01-10T09:50:10-03:00', '2027-01-11T00:00:30-03:00'),
+      due('2027-01-09T09:50:10-03:00', '2027-01-10T10:20:00-03:00'),
     ]);
   });
 
@@ -83,7 +84,7 @@ describe('rotina', { concurrency: 4 }, () => {
 
   test('às 10h20 o aviso fala do dia que acabou de fechar', async (t) => {
     const box = await sandbox(t, { readings: [...daily(3, 9), reading('2027-01-10T09:50:20-03:00', { hatebreeder: [1, 1] }, 9)] });
-    const r = await box.collect('2027-01-10T10:20:03-03:00', page({ Hatebreeder: [1, 1] }));
+    const r = await box.collect('2027-01-10T10:20:03-03:00', page({ Hatebreeder: [1, 1] }), ['--force']);
     assert.deepEqual(notices(r.out), ['Mortos em 09/01: Hatebreeder.']);
   });
 
@@ -173,7 +174,7 @@ describe('rotina', { concurrency: 4 }, () => {
     assert.equal(a.code, 0); assert.match(notices(a.out).at(-1), /salva no Mac, mas não consegui enviar/);
     assert.equal(box.pub().readings.length, 8); assert.equal(box.commits(), 0);
     box.online();
-    const b = await box.collect('2027-01-10T10:20:03-03:00', page({ Hatebreeder: [1, 1] }, { bump: 3 }));
+    const b = await box.collect('2027-01-10T10:20:03-03:00', page({ Hatebreeder: [1, 1] }, { bump: 3 }), ['--force']);
     assert.equal(b.code, 0); assert.equal(notices(b.out).length, 1);
     assert.equal(box.remotePub().readings.length, 9); assert.equal(box.commits(), 2);
   });
@@ -182,7 +183,7 @@ describe('rotina', { concurrency: 4 }, () => {
     const box = await sandbox(t, WEEK);
     box.offline(); await box.collect('2027-01-10T10:20:03-03:00', page());
     box.online(); await box.run([], { now: '2027-01-10T10:25:00-03:00' });
-    assert.equal(box.commits(), 1, 'a leitura das 10h20 só sairia do Mac às 9h50 do dia seguinte');
+    assert.equal(box.commits(), 1, 'a leitura só sairia do Mac às 9h50 do dia seguinte');
   });
 
   test('commit de outro lugar na branch de dados não trava os envios seguintes', async (t) => {

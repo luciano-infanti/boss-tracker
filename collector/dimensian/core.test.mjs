@@ -10,10 +10,10 @@ const base = { birth: T('2026-12-23T13:00:00Z'), mode: 'rolling', readings: [], 
 const filler = Array.from({ length: 900 }, (_, i) => [`Rat ${i}`, 5, 40]);
 
 test('sabe quando há coleta pendente, inclusive depois de o Mac acordar tarde', () => {
-  assert.equal(lastTarget(T('2027-01-10T15:00:00-03:00')), T('2027-01-10T10:20:00-03:00'));
-  assert.equal(lastTarget(T('2027-01-10T09:00:00-03:00')), T('2027-01-09T10:20:00-03:00'));
+  assert.equal(lastTarget(T('2027-01-10T15:00:00-03:00')), T('2027-01-10T09:50:00-03:00'));
+  assert.equal(lastTarget(T('2027-01-10T09:00:00-03:00')), T('2027-01-09T09:50:00-03:00'));
   assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T09:53:00-03:00')), false);
-  assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T10:20:00-03:00')), true);
+  assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T10:20:00-03:00')), false);
   assert.equal(isDue([{ t: T('2027-01-07T10:20:10-03:00') }], T('2027-01-10T08:00:00-03:00')), true);
 });
 

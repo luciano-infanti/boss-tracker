@@ -3,7 +3,7 @@
 Mortes e previsões dos bosses raros do mundo Dimensian, no RubinOT.
 
 - `/` lista todos os bosses. `/previsoes` mostra a chance de cada um. `/boss/[slug]` traz o calendário de mortes e a curva.
-- A coleta roda no Mac, às 9:50 e às 10:20: veja [collector/dimensian](collector/dimensian/README.md). Ela publica na branch `dimensian-data`, e o site relê a cada 15 minutos.
+- A coleta roda no Mac, às 9:50: veja [collector/dimensian](collector/dimensian/README.md). Ela publica na branch `dimensian-data`, e o site relê a cada 15 minutos.
 
 ## Onde fica cada coisa
 

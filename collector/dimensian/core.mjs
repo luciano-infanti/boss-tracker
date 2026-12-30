@@ -3,12 +3,11 @@ import { norm } from '../../lib/dimensian/infer.mjs';
 import { buildState } from '../../lib/dimensian/state.mjs';
 import { DAY, HOUR, MIN, dayKey, dayStart, gameDay, snap } from '../../lib/dimensian/time.mjs';
 
-export const TARGETS = [12 * HOUR + 50 * MIN, 13 * HOUR + 20 * MIN]; // 9h50 e 10h20 de Brasília, em UTC
+export const TARGET = 12 * HOUR + 50 * MIN; // 9h50 de Brasília, em UTC. Uma leitura por dia, antes do server save.
 
 /** O horário de coleta mais recente que já passou. */
 export function lastTarget(now) {
-  const d = Math.floor(now / DAY) * DAY;
-  return Math.max(...[d - DAY, d].flatMap((x) => TARGETS.map((t) => x + t)).filter((t) => t <= now));
+  return Math.floor((now - TARGET) / DAY) * DAY + TARGET;
 }
 export const isDue = (readings, now) => !readings.some((r) => r.t >= lastTarget(now) && r.t <= now);
 
