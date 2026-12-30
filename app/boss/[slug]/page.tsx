@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Confidence from '@/components/Confidence';
 import CurveChart from '@/components/CurveChart';
 import bosses from '@/data/dimensian/bosses.json';
-import { br, diedOn, killText, pct, windowText } from '@/lib/dimensian/format';
+import { LEVEL, br, dataText, diedOn, killText, pct, windowText } from '@/lib/dimensian/format';
 import { loadDimensian } from '@/lib/dimensian/load';
 
 export const revalidate = 900;
@@ -61,13 +61,9 @@ export default async function BossPage({ params }: Props) {
             ))}
           </dl>
           <CurveChart start={f.start} curve={f.curve} />
-          <div className="space-y-1">
-            <p className="text-sm text-secondary">Confiança: <Confidence level={f.level} /></p>
-            <p className="text-sm text-secondary">
-              {f.intervals
-                ? `Usa ${f.intervals} ${f.intervals === 1 ? 'intervalo' : 'intervalos'} do Dimensian${f.priorEvents ? `, com peso maior, e ${f.priorEvents} mortes de outros mundos` : ''}.`
-                : `Ainda não há intervalo entre mortes no Dimensian, então usa ${f.priorEvents} mortes de outros mundos.`}
-            </p>
+          <div className="space-y-1 text-sm text-secondary">
+            <p><Confidence level={f.level} />. {LEVEL[f.level].hint}.</p>
+            <p>Baseado em {dataText(f)}{f.priorEvents > 0 && f.ownKills > 0 && '. As do Dimensian têm peso maior'}.</p>
           </div>
         </section>
       ) : (

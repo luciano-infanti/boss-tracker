@@ -6,9 +6,9 @@ export default function Confidence({ level }: { level: Level }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-secondary" title={hint}>
       <span className="flex gap-0.5" aria-hidden>
-        {[1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= dots ? 'bg-purple-400' : 'bg-white/15'}`} />)}
+        {[1, 2, 3].map((i) => <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= dots ? 'bg-purple-400' : 'bg-white/15'}`} />)}
       </span>
-      {label}
+      Confiança {label.toLowerCase()}
     </span>
   );
 }

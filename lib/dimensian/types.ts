@@ -1,11 +1,11 @@
-export type Level = 'inicial' | 'formacao' | 'boa' | 'alta';
+export type Level = 'baixa' | 'media' | 'alta';
 export type DayStatus = 'lido' | 'recuperado' | 'estimado' | 'sem-dados' | 'sem-leitura' | 'aberto';
 export interface Kill { days: [string, string]; lo: number; hi: number | null }
 export interface Forecast {
   today: number; next3: number;
   p50: [string | null, string | null]; p80: [string | null, string | null];
   start: string; curve: number[];
-  intervals: number; level: Level; priorEvents: number;
+  level: Level; skill: number | null; ownKills: number; priorEvents: number;
 }
 export interface BossView {
   name: string; slug: string; kind: string; image: string; wiki: string; loot?: string[];

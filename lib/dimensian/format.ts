@@ -14,11 +14,13 @@ export const windowText = (w: Forecast['p50']) => {
   return w[0] === w[1] ? br(w[0]) : `${br(w[0])} a ${br(w[1])}`;
 };
 export const LEVEL: Record<Level, { label: string; hint: string; dots: number }> = {
-  inicial: { label: 'Inicial', hint: 'Baseado só em outros mundos', dots: 1 },
-  formacao: { label: 'Em formação', hint: 'Ainda há poucos intervalos no Dimensian', dots: 2 },
-  boa: { label: 'Boa', hint: '4 intervalos ou mais no Dimensian', dots: 3 },
-  alta: { label: 'Alta', hint: '10 intervalos ou mais no Dimensian', dots: 4 },
+  baixa: { label: 'Baixa', hint: 'Nasce quase ao acaso, ou ainda há poucas mortes', dots: 1 },
+  media: { label: 'Média', hint: 'O intervalo entre mortes varia bastante', dots: 2 },
+  alta: { label: 'Alta', hint: 'O intervalo entre mortes é regular', dots: 3 },
 };
+const deaths = (n: number) => `${n} ${n === 1 ? 'morte' : 'mortes'}`;
+/** De onde vem a previsão, com os outros mundos e o Dimensian separados. */
+export const dataText = (f: Forecast) => [f.priorEvents && `${deaths(f.priorEvents)} em outros mundos`, `${f.priorEvents ? f.ownKills : deaths(f.ownKills)} no Dimensian`].filter(Boolean).join(' e ');
 /** Para busca: sem acento, sem maiúscula, sem apóstrofo. */
 export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f'’`]/g, '').toLowerCase().trim();
 export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);

@@ -18,6 +18,7 @@ export default async function ForecastPage() {
       <header>
         <h1 className="text-2xl font-bold text-white">Previsões</h1>
         <p className="mt-1 text-sm text-secondary">Chance de cada boss morrer hoje, {br(s.today)}, até o server save das 10h. A faixa mostra os próximos 14 dias: quanto mais clara, maior a chance.</p>
+        <p className="mt-1 text-sm text-secondary">A confiança mede se o boss nasce em intervalos regulares. Quem nasce quase ao acaso fica com confiança baixa, mesmo com muitas mortes no histórico.</p>
       </header>
       <Status view={s} />
       <ForecastList bosses={rows} today={s.today} />
