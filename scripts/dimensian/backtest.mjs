@@ -5,7 +5,7 @@ import { norm } from '../../lib/dimensian/infer.mjs';
 import { DEFAULTS, MAX_AGE, filter, fit, hazard } from '../../lib/dimensian/model.mjs';
 
 const H = loadHistory();
-const list = JSON.parse(fs.readFileSync(new URL('../../data/dimensian/bosses.json', import.meta.url))).filter((b) => b.kind === 'tempo').map((b) => norm(b.name));
+const list = JSON.parse(fs.readFileSync(new URL('../../data/dimensian/bosses.json', import.meta.url))).filter((b, i, all) => !b.raid || all.findIndex((x) => x.raid === b.raid) === i).map((b) => norm(b.name)); // bosses da mesma raid contam uma vez
 let seed = 11; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 export function run({ opt = DEFAULTS, miss = 0, refit = 14, naive = false, worlds = null } = {}) {

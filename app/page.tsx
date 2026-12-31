@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import BossList from '@/components/BossList';
+import KeepFresh from '@/components/KeepFresh';
 import Status from '@/components/Status';
-import { br, diedOn, when } from '@/lib/dimensian/format';
+import { addDays, br, dayRange, diedOn, when } from '@/lib/dimensian/format';
 import { loadDimensian } from '@/lib/dimensian/load';
-import { gameDay, snap } from '@/lib/dimensian/time.mjs';
+import { gameDay, keyToDay, snap } from '@/lib/dimensian/time.mjs';
 import type { BossView, DayStatus } from '@/lib/dimensian/types';
 
 export const revalidate = 900;
@@ -17,7 +18,7 @@ const DAY: Record<DayStatus, [string, string]> = {
   aberto: ['bg-white/15', 'em andamento'],
 };
 
-function Killed({ day, bosses, label, empty = 'Nenhuma morte confirmada.' }: { day: string; bosses: BossView[]; label: string; empty?: string }) {
+function Killed({ day, bosses, label }: { day: string; bosses: BossView[]; label: string }) {
   const dead = bosses.filter((b) => diedOn(b, day));
   const maybe = bosses.filter((b) => !dead.includes(b) && b.kills.some((k) => k.days[0] <= day && k.days[1] >= day));
   return (
@@ -33,7 +34,7 @@ function Killed({ day, bosses, label, empty = 'Nenhuma morte confirmada.' }: { d
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-secondary">{empty}</p>}
+      ) : <p className="text-sm text-secondary">Nenhuma morte confirmada.</p>}
       {!!maybe.length && <p className="mt-3 text-sm text-secondary">Podem ter morrido nesse dia, sem data exata: {maybe.map((b) => b.name).join(', ')}.</p>}
     </section>
   );
@@ -43,19 +44,21 @@ export default async function HomePage() {
   const s = await loadDimensian();
   // o dia mais recente antes de hoje de que já sabemos algo: lido até o fim, ou com morte confirmada
   const previous = s.coverage.filter((c) => c.day < s.today && (c.status !== 'sem-leitura' || s.bosses.some((b) => diedOn(b, c.day)))).at(-1)?.day;
-  const readToday = s.lastReading !== null && gameDay(snap(s.lastReading)) >= gameDay(s.now);
+  const readToday = s.lastReading !== null && gameDay(snap(s.lastReading)) >= keyToDay(s.today);
   const days = s.coverage.slice(-30);
-  const rows = s.bosses.map(({ name, slug, image, kills, last, forecast }) => ({ name, slug, image, kills, last, today: forecast?.today ?? null, dead: diedOn({ kills }, s.today) }));
+  const rows = s.bosses.map(({ name, slug, image, kills, last, why, forecast }) => ({ name, slug, image, kills, last, why, today: forecast?.today ?? null, dead: diedOn({ kills }, s.today) }));
 
   return (
     <div className="space-y-8">
+      <KeepFresh staleAt={s.staleAt} />
       <header>
         <h1 className="text-2xl font-bold text-white">Bosses do Dimensian</h1>
-        <p className="mt-1 text-sm text-secondary">{s.lastReading ? `Última leitura em ${when(s.lastReading)}.` : 'Nenhuma leitura ainda.'} Cada dia vai das 10h às 10h do dia seguinte.</p>
+        <p className="mt-1 text-sm text-secondary">{s.lastReading ? `Última leitura em ${when(s.lastReading)}.` : 'Nenhuma leitura ainda.'} As datas seguem o server save: uma morte às 3h de {br(s.today)} conta em {br(addDays(s.today, -1))}.</p>
       </header>
       <Status view={s} gaps />
-      <Killed day={s.today} bosses={s.bosses} label={`Mortos hoje, ${br(s.today)}, até agora`} empty={readToday ? undefined : 'Ainda sem leitura hoje.'} />
-      {previous && <Killed day={previous} bosses={s.bosses} label={`Mortos em ${br(previous)}`} />}
+      {/* a leitura das 9h50 fecha o dia anterior; só há o que mostrar de hoje se alguém coletou depois das 10h */}
+      {readToday && <Killed day={s.today} bosses={s.bosses} label={`Mortos desde o server save de ${br(s.today)}, 10h`} />}
+      {previous && <Killed day={previous} bosses={s.bosses} label={`Mortos de ${dayRange(previous)}`} />}
       <section>
         <h2 className="mb-3 font-semibold text-white">Todos os bosses</h2>
         <BossList bosses={rows} />

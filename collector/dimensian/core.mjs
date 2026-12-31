@@ -3,12 +3,11 @@ import { norm } from '../../lib/dimensian/infer.mjs';
 import { buildState } from '../../lib/dimensian/state.mjs';
 import { DAY, HOUR, MIN, dayKey, dayStart, gameDay, snap } from '../../lib/dimensian/time.mjs';
 
-export const TARGETS = [12 * HOUR + 50 * MIN, 13 * HOUR + 20 * MIN]; // 9h50 e 10h20 de Brasília, em UTC
+export const TARGET = 12 * HOUR + 50 * MIN; // 9h50 de Brasília, em UTC. Uma leitura por dia, antes do server save.
 
 /** O horário de coleta mais recente que já passou. */
 export function lastTarget(now) {
-  const d = Math.floor(now / DAY) * DAY;
-  return Math.max(...[d - DAY, d].flatMap((x) => TARGETS.map((t) => x + t)).filter((t) => t <= now));
+  return Math.floor((now - TARGET) / DAY) * DAY + TARGET;
 }
 export const isDue = (readings, now) => !readings.some((r) => r.t >= lastTarget(now) && r.t <= now);
 
@@ -31,6 +30,13 @@ export function toReading(entries, bosses, t) {
   }
   return { reading: { t, n: entries.length, total: entries.reduce((s, e) => s + e[1], 0), b }, review };
 }
+
+/** Nomes raros (1 a 3 mortes na semana) que apareceram pela primeira vez. `skip`: bosses de quest e os que Luciano tirou da lista. */
+export function newNames(entries, bosses, known, skip) {
+  const old = new Set([...known, ...skip, ...bosses.flatMap((b) => [b.name, ...(b.aliases ?? [])])].map(norm));
+  return entries.filter(([name, , week]) => week > 0 && week <= 3 && !old.has(norm(name))).map(([name]) => name);
+}
+export const newNamesText = (xs) => (xs.length ? `${xs.length === 1 ? 'Nome raro novo' : 'Nomes raros novos'} no Dimensian: ${names(xs)}. Se quiser acompanhar, peça para entrar na lista.` : null);
 
 /** Junta o arquivo publicado por outro lugar com o deste Mac. Na dúvida, vale o deste Mac. */
 export function merge(theirs, ours) {

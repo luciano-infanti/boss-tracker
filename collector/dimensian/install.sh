@@ -50,7 +50,7 @@ cat > "$PLIST" <<XML
 <key>Label</key><string>com.dimensian.coleta</string>
 <key>ProgramArguments</key><array><string>/usr/bin/caffeinate</string><string>-i</string><string>$NODE</string><string>$BASE/app/collector/dimensian/run.mjs</string></array>
 <key>EnvironmentVariables</key><dict><key>PATH</key><string>$(dirname "$NODE"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
-<key>StartCalendarInterval</key><array>$(slot 9 50)$(slot 9 53)$(slot 9 56)$(slot 10 20)$(slot 10 25)</array>
+<key>StartCalendarInterval</key><array>$(slot 9 50)$(slot 9 53)$(slot 9 56)$(slot 10 20)</array>
 <key>RunAtLoad</key><true/>
 <key>StandardOutPath</key><string>$BASE/coleta.log</string>
 <key>StandardErrorPath</key><string>$BASE/coleta.log</string>
@@ -62,7 +62,7 @@ launchctl bootstrap "gui/$(id -u)" "$PLIST"
 
 cat <<TXT
 
-Rotina instalada: 9h50 (com novas tentativas) e 10h20, e ao ligar o Mac se algum horário passou.
+Rotina instalada: todo dia às 9h50, com novas tentativas às 9h53, 9h56 e 10h20 só se a anterior falhar. Se o Mac estava desligado, roda quando ele voltar.
 
 Falta fazer uma vez:
 1. No Chrome, abra chrome://extensions, ligue o "Modo do desenvolvedor", clique em "Carregar sem compactação" e escolha:

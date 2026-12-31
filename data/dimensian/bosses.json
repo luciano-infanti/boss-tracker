@@ -1,169 +1,124 @@
 [
  {
-  "name": "Albino Dragon",
-  "slug": "albino-dragon",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/albino-dragon.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Albino_Dragon"
- },
- {
-  "name": "Anmothra",
-  "slug": "anmothra",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/anmothra.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Anmothra"
- },
- {
-  "name": "Apprentice Sheng",
-  "slug": "apprentice-sheng",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/apprentice-sheng.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Apprentice_Sheng"
- },
- {
   "name": "Arachir the Ancient One",
   "slug": "arachir-the-ancient-one",
-  "kind": "tempo",
   "image": "/dimensian/bosses/arachir-the-ancient-one.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Arachir_the_Ancient_One"
  },
  {
   "name": "Arthom the Hunter",
   "slug": "arthom-the-hunter",
-  "kind": "tempo",
   "image": "/dimensian/bosses/arthom-the-hunter.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Arthom_the_Hunter"
  },
  {
   "name": "Barbaria",
   "slug": "barbaria",
-  "kind": "tempo",
   "image": "/dimensian/bosses/barbaria.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Barbaria"
  },
  {
   "name": "Battlemaster Zunzu",
   "slug": "battlemaster-zunzu",
-  "kind": "tempo",
   "image": "/dimensian/bosses/battlemaster-zunzu.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Battlemaster_Zunzu"
  },
  {
   "name": "Big Boss Trolliver",
   "slug": "big-boss-trolliver",
-  "kind": "tempo",
   "image": "/dimensian/bosses/big-boss-trolliver.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Big_Boss_Trolliver"
  },
  {
   "name": "Captain Jones",
   "slug": "captain-jones",
-  "kind": "tempo",
   "image": "/dimensian/bosses/captain-jones.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Captain_Jones"
  },
  {
-  "name": "Chikhaton",
-  "slug": "chikhaton",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/chikhaton.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Chikhaton"
- },
- {
   "name": "Chizzoron the Distorter",
   "slug": "chizzoron-the-distorter",
-  "kind": "tempo",
   "image": "/dimensian/bosses/chizzoron-the-distorter.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Chizzoron_the_Distorter"
+  "wiki": "https://www.tibiawiki.com.br/wiki/Chizzoron_the_Distorter",
+  "raid": "zzaion",
+  "note": "Nasce na invasão de Zzaion, sempre junto com Zulazza the Corruptor."
  },
  {
   "name": "Chopper",
   "slug": "chopper",
-  "kind": "tempo",
   "image": "/dimensian/bosses/chopper.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Chopper"
  },
  {
   "name": "Countess Sorrow",
   "slug": "countess-sorrow",
-  "kind": "tempo",
   "image": "/dimensian/bosses/countess-sorrow.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Countess_Sorrow"
  },
  {
   "name": "Cublarc the Plunderer",
   "slug": "cublarc-the-plunderer",
-  "kind": "tempo",
   "image": "/dimensian/bosses/cublarc-the-plunderer.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Cublarc_the_Plunderer"
+  "wiki": "https://www.tibiawiki.com.br/wiki/Cublarc_the_Plunderer",
+  "note": "Nasce na invasão de Zzaion, com Zulazza e Chizzoron, e também fora dela."
  },
  {
   "name": "Dharalion",
   "slug": "dharalion",
-  "kind": "tempo",
   "image": "/dimensian/bosses/dharalion.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Dharalion"
  },
  {
   "name": "Diblis the Fair",
   "slug": "diblis-the-fair",
-  "kind": "tempo",
   "image": "/dimensian/bosses/diblis-the-fair.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Diblis_the_Fair"
  },
  {
   "name": "Dire Penguin",
   "slug": "dire-penguin",
-  "kind": "tempo",
   "image": "/dimensian/bosses/dire-penguin.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Dire_Penguin"
  },
  {
   "name": "Dracola",
   "slug": "dracola",
-  "kind": "tempo",
   "image": "/dimensian/bosses/dracola.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Dracola"
  },
  {
   "name": "Draptor",
   "slug": "draptor",
-  "kind": "tempo",
   "image": "/dimensian/bosses/draptor.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Draptor"
  },
  {
   "name": "Dreadmaw",
   "slug": "dreadmaw",
-  "kind": "tempo",
   "image": "/dimensian/bosses/dreadmaw.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Dreadmaw"
  },
  {
   "name": "Elvira Hammerthrust",
   "slug": "elvira-hammerthrust",
-  "kind": "tempo",
   "image": "/dimensian/bosses/elvira-hammerthrust.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Elvira_Hammerthrust"
  },
  {
   "name": "Fernfang",
   "slug": "fernfang",
-  "kind": "tempo",
   "image": "/dimensian/bosses/fernfang.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Fernfang"
  },
  {
   "name": "Feroxa",
   "slug": "feroxa",
-  "kind": "tempo",
   "image": "/dimensian/bosses/feroxa.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Feroxa_(Mortal)"
  },
  {
   "name": "Ferumbras",
   "slug": "ferumbras",
-  "kind": "tempo",
   "image": "/dimensian/bosses/ferumbras.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Ferumbras",
   "loot": [
@@ -175,49 +130,42 @@
  {
   "name": "Flamecaller Zazrak",
   "slug": "flamecaller-zazrak",
-  "kind": "tempo",
   "image": "/dimensian/bosses/flamecaller-zazrak.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Flamecaller_Zazrak"
  },
  {
   "name": "Fleabringer",
   "slug": "fleabringer",
-  "kind": "tempo",
   "image": "/dimensian/bosses/fleabringer.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Fleabringer"
  },
  {
   "name": "Foreman Kneebiter",
   "slug": "foreman-kneebiter",
-  "kind": "tempo",
   "image": "/dimensian/bosses/foreman-kneebiter.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Foreman_Kneebiter"
  },
  {
   "name": "Furyosa",
   "slug": "furyosa",
-  "kind": "tempo",
   "image": "/dimensian/bosses/furyosa.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Furyosa"
  },
  {
   "name": "Gaz'haragoth",
   "slug": "gazharagoth",
-  "kind": "tempo",
   "image": "/dimensian/bosses/gazharagoth.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Gaz%27Haragoth"
  },
  {
   "name": "General Murius",
   "slug": "general-murius",
-  "kind": "tempo",
   "image": "/dimensian/bosses/general-murius.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/General_Murius"
  },
  {
   "name": "Ghazbaran",
   "slug": "ghazbaran",
-  "kind": "tempo",
   "image": "/dimensian/bosses/ghazbaran.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Ghazbaran",
   "loot": [
@@ -230,126 +178,90 @@
  {
   "name": "Grand Mother Foulscale",
   "slug": "grand-mother-foulscale",
-  "kind": "tempo",
   "image": "/dimensian/bosses/grand-mother-foulscale.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Grand_Mother_Foulscale"
  },
  {
   "name": "Grandfather Tridian",
   "slug": "grandfather-tridian",
-  "kind": "tempo",
   "image": "/dimensian/bosses/grandfather-tridian.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Grandfather_Tridian"
  },
  {
   "name": "Gravelord Oshuran",
   "slug": "gravelord-oshuran",
-  "kind": "tempo",
   "image": "/dimensian/bosses/gravelord-oshuran.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Gravelord_Oshuran"
  },
  {
-  "name": "Groam",
-  "slug": "groam",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/groam.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Groam"
- },
- {
   "name": "Grorlam",
   "slug": "grorlam",
-  "kind": "tempo",
   "image": "/dimensian/bosses/grorlam.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Grorlam"
  },
  {
   "name": "Hairman the Huge",
   "slug": "hairman-the-huge",
-  "kind": "tempo",
   "image": "/dimensian/bosses/hairman-the-huge.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Hairman_The_Huge"
  },
  {
   "name": "Hatebreeder",
   "slug": "hatebreeder",
-  "kind": "tempo",
   "image": "/dimensian/bosses/hatebreeder.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Hatebreeder"
  },
  {
   "name": "High Templar Cobrass",
   "slug": "high-templar-cobrass",
-  "kind": "tempo",
   "image": "/dimensian/bosses/high-templar-cobrass.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/High_Templar_Cobrass"
  },
  {
   "name": "Hirintror",
   "slug": "hirintror",
-  "kind": "tempo",
   "image": "/dimensian/bosses/hirintror.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Hirintror"
  },
  {
-  "name": "Horestis",
-  "slug": "horestis",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/horestis.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Horestis"
- },
- {
-  "name": "Irahsae",
-  "slug": "irahsae",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/irahsae.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Irahsae"
- },
- {
   "name": "Jesse the Wicked",
   "slug": "jesse-the-wicked",
-  "kind": "tempo",
   "image": "/dimensian/bosses/jesse-the-wicked.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Jesse_the_Wicked"
  },
  {
   "name": "Man in the Cave",
   "slug": "man-in-the-cave",
-  "kind": "tempo",
   "image": "/dimensian/bosses/man-in-the-cave.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Man_In_The_Cave"
  },
  {
   "name": "Massacre",
   "slug": "massacre",
-  "kind": "tempo",
   "image": "/dimensian/bosses/massacre.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Massacre"
  },
  {
   "name": "Maw",
   "slug": "maw",
-  "kind": "tempo",
   "image": "/dimensian/bosses/maw.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Maw"
  },
  {
   "name": "Midnight Panther",
   "slug": "midnight-panther",
-  "kind": "tempo",
   "image": "/dimensian/bosses/midnight-panther.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Midnight_Panther"
  },
  {
   "name": "Mindmasher",
   "slug": "mindmasher",
-  "kind": "tempo",
   "image": "/dimensian/bosses/mindmasher.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Mindmasher"
  },
  {
   "name": "Morgaroth",
   "slug": "morgaroth",
-  "kind": "tempo",
   "image": "/dimensian/bosses/morgaroth.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Morgaroth",
   "loot": [
@@ -362,126 +274,90 @@
  {
   "name": "Mornenion",
   "slug": "mornenion",
-  "kind": "tempo",
   "image": "/dimensian/bosses/mornenion.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Mornenion"
  },
  {
   "name": "Morshabaal",
   "slug": "morshabaal",
-  "kind": "tempo",
   "image": "/dimensian/bosses/morshabaal.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Morshabaal"
  },
  {
   "name": "Mr. Punish",
   "slug": "mr-punish",
-  "kind": "tempo",
   "image": "/dimensian/bosses/mr-punish.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Mr._Punish"
  },
  {
-  "name": "Munster",
-  "slug": "munster",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/munster.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Munster"
+  "name": "Mystic Jaguar",
+  "slug": "mystic-jaguar",
+  "image": "/dimensian/bosses/mystic-jaguar.gif",
+  "wiki": "https://www.tibiawiki.com.br/wiki/Mystic_Jaguar"
  },
  {
   "name": "Ocyakao",
   "slug": "ocyakao",
-  "kind": "tempo",
   "image": "/dimensian/bosses/ocyakao.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Ocyakao"
  },
  {
   "name": "Omrafir",
   "slug": "omrafir",
-  "kind": "tempo",
   "image": "/dimensian/bosses/omrafir.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Omrafir"
  },
  {
   "name": "Oodok Witchmaster",
   "slug": "oodok-witchmaster",
-  "kind": "tempo",
   "image": "/dimensian/bosses/oodok-witchmaster.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Oodok_Witchmaster"
  },
  {
   "name": "Orshabaal",
   "slug": "orshabaal",
-  "kind": "tempo",
   "image": "/dimensian/bosses/orshabaal.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Orshabaal"
  },
  {
-  "name": "Phrodomo",
-  "slug": "phrodomo",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/phrodomo.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Phrodomo"
- },
- {
-  "name": "Raging Mage",
-  "slug": "raging-mage",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/raging-mage.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Raging_Mage"
- },
- {
   "name": "Robby the Reckless",
   "slug": "robby-the-reckless",
-  "kind": "tempo",
   "image": "/dimensian/bosses/robby-the-reckless.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Robby_the_Reckless"
  },
  {
   "name": "Rotrender",
   "slug": "rotrender",
-  "kind": "tempo",
   "image": "/dimensian/bosses/rotrender.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Rotrender"
  },
  {
   "name": "Rotspit",
   "slug": "rotspit",
-  "kind": "tempo",
   "image": "/dimensian/bosses/rotspit.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Rotspit"
  },
  {
-  "name": "Rottie the Rotworm",
-  "slug": "rottie-the-rotworm",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/rottie-the-rotworm.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Rottie_the_Rotworm"
- },
- {
   "name": "Rotworm Queen",
   "slug": "rotworm-queen",
-  "kind": "tempo",
   "image": "/dimensian/bosses/rotworm-queen.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Rotworm_Queen"
  },
  {
   "name": "Rukor Zad",
   "slug": "rukor-zad",
-  "kind": "tempo",
   "image": "/dimensian/bosses/rukor-zad.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Rukor_Zad"
  },
  {
   "name": "Shadowstalker",
   "slug": "shadowstalker",
-  "kind": "tempo",
   "image": "/dimensian/bosses/shadowstalker.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Shadowstalker"
  },
  {
   "name": "Shlorg",
   "slug": "shlorg",
-  "kind": "tempo",
   "image": "/dimensian/bosses/shlorg.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Shlorg",
   "aliases": [
@@ -491,245 +367,170 @@
  {
   "name": "Sir Leopold",
   "slug": "sir-leopold",
-  "kind": "tempo",
   "image": "/dimensian/bosses/sir-leopold.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Sir_Leopold"
  },
  {
   "name": "Sir Valorcrest",
   "slug": "sir-valorcrest",
-  "kind": "tempo",
   "image": "/dimensian/bosses/sir-valorcrest.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Sir_Valorcrest"
  },
  {
   "name": "Smuggler Baron Silvertoe",
   "slug": "smuggler-baron-silvertoe",
-  "kind": "tempo",
   "image": "/dimensian/bosses/smuggler-baron-silvertoe.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Smuggler_Baron_Silvertoe"
  },
  {
-  "name": "Teleskor",
-  "slug": "teleskor",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/teleskor.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Teleskor"
- },
- {
-  "name": "Teneshpar",
-  "slug": "teneshpar",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/teneshpar.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Teneshpar"
- },
- {
   "name": "The Abomination",
   "slug": "the-abomination",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-abomination.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Abomination"
  },
  {
   "name": "The Big Bad One",
   "slug": "the-big-bad-one",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-big-bad-one.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Big_Bad_One"
  },
  {
   "name": "The Blightfather",
   "slug": "the-blightfather",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-blightfather.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Blightfather"
  },
  {
   "name": "The Evil Eye",
   "slug": "the-evil-eye",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-evil-eye.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Evil_Eye"
  },
  {
   "name": "The Frog Prince",
   "slug": "the-frog-prince",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-frog-prince.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Frog_Prince"
  },
  {
   "name": "The Handmaiden",
   "slug": "the-handmaiden",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-handmaiden.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Handmaiden"
  },
  {
-  "name": "The Hungerer",
-  "slug": "the-hungerer",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/the-hungerer.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/The_Hungerer"
- },
- {
   "name": "The Imperor",
   "slug": "the-imperor",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-imperor.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Imperor"
  },
  {
-  "name": "The Manhunter",
-  "slug": "the-manhunter",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/the-manhunter.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/The_Manhunter"
- },
- {
-  "name": "The Mean Masher",
-  "slug": "the-mean-masher",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/the-mean-masher.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/The_Mean_Masher"
- },
- {
   "name": "The Old Whopper",
   "slug": "the-old-whopper",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-old-whopper.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Old_Whopper"
  },
  {
   "name": "The Pale Count",
   "slug": "the-pale-count",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-pale-count.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Pale_Count"
  },
  {
   "name": "The Plasmother",
   "slug": "the-plasmother",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-plasmother.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Plasmother"
  },
  {
   "name": "The Voice of Ruin",
   "slug": "the-voice-of-ruin",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-voice-of-ruin.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Voice_of_Ruin"
  },
  {
   "name": "The Welter",
   "slug": "the-welter",
-  "kind": "tempo",
   "image": "/dimensian/bosses/the-welter.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/The_Welter"
  },
  {
   "name": "Tyrn",
   "slug": "tyrn",
-  "kind": "tempo",
   "image": "/dimensian/bosses/tyrn.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Tyrn"
  },
  {
   "name": "Tzumrah the Dazzler",
   "slug": "tzumrah-the-dazzler",
-  "kind": "tempo",
   "image": "/dimensian/bosses/tzumrah-the-dazzler.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Tzumrah_the_Dazzler"
  },
  {
-  "name": "Undead Cavebear",
-  "slug": "undead-cavebear",
-  "kind": "tempo",
-  "image": "/dimensian/bosses/undead-cavebear.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Undead_Cavebear"
- },
- {
   "name": "Warlord Ruzad",
   "slug": "warlord-ruzad",
-  "kind": "tempo",
   "image": "/dimensian/bosses/warlord-ruzad.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Warlord_Ruzad"
  },
  {
   "name": "White Pale",
   "slug": "white-pale",
-  "kind": "tempo",
   "image": "/dimensian/bosses/white-pale.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/White_Pale"
  },
  {
   "name": "Willi Wasp",
   "slug": "willi-wasp",
-  "kind": "tempo",
   "image": "/dimensian/bosses/willi-wasp.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Willi_Wasp"
  },
  {
   "name": "Xenia",
   "slug": "xenia",
-  "kind": "tempo",
   "image": "/dimensian/bosses/xenia.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Xenia"
  },
  {
   "name": "Yaga the Crone",
   "slug": "yaga-the-crone",
-  "kind": "tempo",
   "image": "/dimensian/bosses/yaga-the-crone.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Yaga_the_Crone"
  },
  {
-  "name": "Yakchal",
-  "slug": "yakchal",
-  "kind": "mecanica",
-  "image": "/dimensian/bosses/yakchal.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Yakchal"
- },
- {
   "name": "Yeti",
   "slug": "yeti",
-  "kind": "tempo",
   "image": "/dimensian/bosses/yeti.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Yeti"
  },
  {
   "name": "Zarabustor",
   "slug": "zarabustor",
-  "kind": "tempo",
   "image": "/dimensian/bosses/zarabustor.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Zarabustor"
  },
  {
   "name": "Zevelon Duskbringer",
   "slug": "zevelon-duskbringer",
-  "kind": "tempo",
   "image": "/dimensian/bosses/zevelon-duskbringer.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Zevelon_Duskbringer"
  },
  {
   "name": "Zomba",
   "slug": "zomba",
-  "kind": "tempo",
   "image": "/dimensian/bosses/zomba.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Zomba"
  },
  {
   "name": "Zulazza the Corruptor",
   "slug": "zulazza-the-corruptor",
-  "kind": "tempo",
   "image": "/dimensian/bosses/zulazza-the-corruptor.gif",
-  "wiki": "https://www.tibiawiki.com.br/wiki/Zulazza_the_Corruptor"
+  "wiki": "https://www.tibiawiki.com.br/wiki/Zulazza_the_Corruptor",
+  "raid": "zzaion",
+  "note": "Nasce na invasão de Zzaion, sempre junto com Chizzoron the Distorter."
  },
  {
   "name": "Zushuka",
   "slug": "zushuka",
-  "kind": "tempo",
   "image": "/dimensian/bosses/zushuka.gif",
   "wiki": "https://www.tibiawiki.com.br/wiki/Zushuka"
  }

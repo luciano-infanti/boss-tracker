@@ -58,7 +58,7 @@ describe('instalador', { concurrency: 4, skip: process.platform === 'win32' && '
     const x = fs.readFileSync(m.plist, 'utf8'), strings = [...x.matchAll(/<string>([^<]*)<\/string>/g)].map((k) => k[1]);
     assert.equal(strings[0], 'com.dimensian.coleta');
     assert.deepEqual(strings.slice(1, 5), ['/usr/bin/caffeinate', '-i', path.join(path.dirname(process.execPath), 'node'), `${m.base}/app/collector/dimensian/run.mjs`]);
-    assert.deepEqual([...x.matchAll(/<key>Hour<\/key><integer>(\d+)<\/integer><key>Minute<\/key><integer>(\d+)</g)].map((k) => `${k[1]}h${k[2]}`), ['9h50', '9h53', '9h56', '10h20', '10h25']);
+    assert.deepEqual([...x.matchAll(/<key>Hour<\/key><integer>(\d+)<\/integer><key>Minute<\/key><integer>(\d+)</g)].map((k) => `${k[1]}h${k[2]}`), ['9h50', '9h53', '9h56', '10h20']);
     assert.match(x, /<key>RunAtLoad<\/key><true\/>/);
     for (const tag of ['dict', 'array', 'string', 'key', 'plist']) assert.equal(x.match(new RegExp(`<${tag}[ >]`, 'g')).length, x.match(new RegExp(`</${tag}>`, 'g')).length, tag);
 

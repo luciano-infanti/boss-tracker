@@ -1,19 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ingest, isDue, lastTarget, summary, toReading, validate } from './core.mjs';
+import { ingest, isDue, lastTarget, newNames, newNamesText, summary, toReading, validate } from './core.mjs';
 import { DAY } from '../../lib/dimensian/time.mjs';
 
 const T = (s) => Date.parse(s);
-const bosses = [{ name: 'Yaga the Crone', slug: 'yaga', kind: 'tempo' }, { name: 'Burster', slug: 'burster', kind: 'mecanica' }];
+const bosses = [{ name: 'Yaga the Crone', slug: 'yaga' }, { name: 'Burster', slug: 'burster' }];
 const priors = { 'yaga the crone': { events: 50, E: [0, 0, 0, 0, 5, 20, 10], N: [50, 50, 50, 50, 50, 45, 25] } };
 const base = { birth: T('2026-12-23T13:00:00Z'), mode: 'rolling', readings: [], forecasts: [] };
 const filler = Array.from({ length: 900 }, (_, i) => [`Rat ${i}`, 5, 40]);
 
 test('sabe quando há coleta pendente, inclusive depois de o Mac acordar tarde', () => {
-  assert.equal(lastTarget(T('2027-01-10T15:00:00-03:00')), T('2027-01-10T10:20:00-03:00'));
-  assert.equal(lastTarget(T('2027-01-10T09:00:00-03:00')), T('2027-01-09T10:20:00-03:00'));
+  assert.equal(lastTarget(T('2027-01-10T15:00:00-03:00')), T('2027-01-10T09:50:00-03:00'));
+  assert.equal(lastTarget(T('2027-01-10T09:00:00-03:00')), T('2027-01-09T09:50:00-03:00'));
   assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T09:53:00-03:00')), false);
-  assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T10:20:00-03:00')), true);
+  assert.equal(isDue([{ t: T('2027-01-10T09:50:20-03:00') }], T('2027-01-10T10:20:00-03:00')), false);
   assert.equal(isDue([{ t: T('2027-01-07T10:20:10-03:00') }], T('2027-01-10T08:00:00-03:00')), true);
 });
 
@@ -54,4 +54,11 @@ test('o nome que o site grava também conta quando a lista usa outro (Shlorg / W
   const list = [{ name: 'Shlorg', slug: 'shlorg', aliases: ['Weakened Shlorg'] }];
   const { reading } = toReading([['Weakened Shlorg', 1, 1], ['shlorg', 0, 1]], list, 0);
   assert.deepEqual(reading.b.shlorg, [1, 2]);
+});
+
+test('nome raro inédito avisa; conhecido, comum, de quest ou da lista não', () => {
+  const entries = [['Mystic Jaguar', 1, 1], ['yaga the crone', 1, 1], ['Rat', 0, 900], ['The Time Guardian', 1, 1], ['Wild Horse', 0, 3], ['Sumiu', 0, 0]];
+  assert.deepEqual(newNames(entries, bosses, ['Wild Horse'], ['The Time Guardian']), ['Mystic Jaguar']);
+  assert.equal(newNamesText(['Mystic Jaguar']), 'Nome raro novo no Dimensian: Mystic Jaguar. Se quiser acompanhar, peça para entrar na lista.');
+  assert.equal(newNamesText([]), null);
 });

@@ -2,14 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ingest } from '../../../collector/dimensian/core.mjs';
-import { buildState, score } from '../../../lib/dimensian/state.mjs';
-import { DAY, HOUR, MIN, dayStart, gameDay, snap } from '../../../lib/dimensian/time.mjs';
+import { buildState, score, viewTime } from '../../../lib/dimensian/state.mjs';
+import { DAY, HOUR, MIN, dayStart, gameDay, snap, staleAt } from '../../../lib/dimensian/time.mjs';
 import type { DimensianView } from '../../../lib/dimensian/types';
 
 export const ROOT = path.resolve(__dirname, '../../..');
 const json = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dimensian', f), 'utf8'));
 
-export interface Boss { name: string; slug: string; kind: string; image: string; loot?: string[] }
+export interface Boss { name: string; slug: string; raid?: string; image: string; loot?: string[] }
 export const bosses: Boss[] = json('bosses.json');
 const priors = json('priors.json');
 const seed = json('seed.json');
@@ -27,7 +27,7 @@ function random(seedValue: number) {
 export const SCRIPT = {
   today: 'hatebreeder',           // morto hoje, tem previsão
   todayTwice: 'sir-leopold',      // morto 2x hoje
-  todayMechanic: bosses.find((b) => b.kind === 'mecanica')!.slug, // morto hoje, sem previsão
+  todayNew: 'the-voice-of-ruin',  // primeira morte hoje, sem previsão
   inGap: 'mr-punish',             // morto no meio dos 3 dias parados
   never: 'yeti',                  // nunca morreu
 };
@@ -54,7 +54,7 @@ export function simulate({ now, days, skip = () => false, last = 20 * MIN, inges
   const put = (slug: string, add: number[]) => kills.set(slug, [...(kills.get(slug) ?? []).filter((t) => t < at(6, 0)), ...add].filter((t) => t > birth).sort((a, b) => a - b));
   put(SCRIPT.today, [at(0, 2)]);
   put(SCRIPT.todayTwice, [at(0, 1), at(0, 3)]);
-  put(SCRIPT.todayMechanic, [at(0, 2)]);
+  kills.set(SCRIPT.todayNew, [at(0, 2)]);
   put(SCRIPT.inGap, [at(3, 5)]);
   kills.set(SCRIPT.never, []);
 
@@ -71,7 +71,7 @@ export function simulate({ now, days, skip = () => false, last = 20 * MIN, inges
   if (!times.includes(now - last)) times.push(now - last);
   const ok = times.filter((t) => t <= now - last && t > birth);
 
-  let pub: Published = { birth, mode: 'rolling', readings: [], forecasts: [], review: [['Dire Penguin', 1, 1]] };
+  let pub: Published = { birth, mode: 'rolling', readings: [], forecasts: [], review: [['Criatura Nova', 1, 1]] };
   const known = new Set<number>();
   for (const t of ok) {
     const day = gameDay(t + 30 * MIN);
@@ -84,8 +84,8 @@ export function simulate({ now, days, skip = () => false, last = 20 * MIN, inges
 /** O mesmo cálculo de lib/dimensian/load.ts, feito fora do site. */
 export function expected(pub: Published, now: number): Expected {
   const cfg = { birth: pub.birth, mode: pub.mode, resetUtcHour: pub.resetUtcHour, sightings: pub.sightings };
-  const s = buildState({ readings: pub.readings, bosses, priors, cfg, now } as never) as unknown as DimensianView;
-  return { ...s, now, score: score((pub.forecasts ?? []) as never, s as never), review: (pub.review ?? []) as never };
+  const s = buildState({ readings: pub.readings, bosses, priors, cfg, now: viewTime(pub.readings, now) } as never) as unknown as DimensianView;
+  return { ...s, now, staleAt: staleAt(now), score: score((pub.forecasts ?? []) as never, s as never), review: (pub.review ?? []) as never };
 }
 
 export type Scenario = 'normal' | 'parada' | 'atrasada' | 'fora-do-ar' | 'quebrada' | 'incompleta' | 'novo' | 'um-ano' | 'oscila';

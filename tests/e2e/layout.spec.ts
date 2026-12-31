@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, list, open, SCRIPT, test, type Scenario } from './support/test';
 
-const PAGES: [Scenario, string][] = [['parada', '/'], ['parada', '/previsoes'], ['parada', `/boss/${SCRIPT.inGap}`], ['normal', `/boss/${SCRIPT.todayMechanic}`]];
+const PAGES: [Scenario, string][] = [['parada', '/'], ['parada', '/previsoes'], ['parada', `/boss/${SCRIPT.inGap}`], ['normal', `/boss/${SCRIPT.todayNew}`]];
 
 for (const width of [320, 390, 768, 1280]) {
   test(`${width}px: sem rolagem horizontal e nada cortado`, async ({ page }) => {
@@ -39,10 +39,10 @@ test('teclado: menu, filtros, busca e lista, com foco visível', async ({ page }
   for (const text of ['Dimensian', 'Bosses', 'Previsões']) { await page.keyboard.press('Tab'); expect(await focus()).toEqual({ text, ring: true }); }
   const chips = await page.locator('main section').filter({ hasText: /^Mortos/ }).getByRole('link').count();
   for (let i = 0; i < chips; i++) await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos (102)');
+  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos (85)');
   await page.keyboard.press('Tab'); await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: /^Já morreram/ })).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   expect(await focus()).toEqual({ text: 'Buscar boss', ring: true });
   await page.keyboard.type('hatebreeder');
   await expect(list(page).getByRole('link')).toHaveCount(1);

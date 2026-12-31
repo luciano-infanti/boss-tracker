@@ -18,7 +18,9 @@ Para atualizar, rode o instalador de novo. Se a extensão mudou, recarregue-a em
 
 ## Como funciona
 
-- Roda às 9:50, com novas tentativas às 9:53 e 9:56 se a primeira falhar. Às 10:20 roda de novo para conferir a virada do server save.
+- Avisa também quando um nome raro aparece pela primeira vez no Dimensian. `data/dimensian/ignored.json` guarda os que não interessam: bosses de quest e os que saíram da lista.
+- Lê uma vez por dia, às 9:50. Tenta de novo às 9:53, 9:56 e 10:20 só se a leitura do dia ainda não entrou.
+- Uma morte entre 9:45 e 10:00 entra na leitura do dia seguinte e conta para o dia seguinte.
 - Se o Mac estava desligado, roda quando ele voltar.
 - Se o Cloudflare pedir verificação, aparece uma notificação e a coleta espera até 20 minutos. A verificação é sempre feita por você, nunca pelo script.
 - Se ficou dias parado, a leitura seguinte compara os totais com a última e calcula quantas mortes houve no intervalo. Com 1 dia perdido, o dia sai exato. Com mais, a quantidade é certa e a data vira uma faixa. Depois de 7 dias, o que saiu da janela fica como "sem dados", e não como zero.
