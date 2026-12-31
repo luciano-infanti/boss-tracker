@@ -8,7 +8,7 @@ const inter = Inter({ subsets: ['latin'] });
 
 const title = 'Bosses do Dimensian', description = 'Mortes e previsões dos bosses raros do Dimensian, no RubinOT.';
 export const metadata: Metadata = {
-  metadataBase: new URL('https://boss-tracker-three.vercel.app'),
+  metadataBase: new URL('https://dimensian-boss-tracker.vercel.app'),
   title: { default: title, template: '%s | Dimensian' },
   description,
   openGraph: { title, description, url: '/', siteName: title, images: ['/icon.png'], locale: 'pt_BR', type: 'website' },
