@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { IBM_Plex_Sans } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Nav from '@/components/Nav';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500'] });
 
 const title = 'Bosses do Dimensian', description = 'Mortes e previsões dos bosses raros do Dimensian, no RubinOT.';
 export const metadata: Metadata = {
@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className={`${inter.className} min-h-screen`}>
+      <body className={`${plex.className} min-h-screen`}>
         <Nav />
-        <main className="mx-auto max-w-5xl px-4 py-8 md:py-10">{children}</main>
-        <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-secondary">
-          Mortes: <a className="underline hover:text-white" href="https://rubinot.com.br/killstats" target="_blank" rel="noopener noreferrer">kill statistics do RubinOT</a>. Imagens: <a className="underline hover:text-white" href="https://tibia.fandom.com" target="_blank" rel="noopener noreferrer">TibiaWiki</a>.
+        <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
+        <footer className="mx-auto max-w-3xl px-4 pb-8 text-xs text-secondary">
+          Dados: <a className="underline hover:text-primary" href="https://rubinot.com.br/killstats" target="_blank" rel="noopener noreferrer">RubinOT</a>. Imagens: <a className="underline hover:text-primary" href="https://tibia.fandom.com" target="_blank" rel="noopener noreferrer">TibiaWiki</a>
         </footer>
         <Analytics />
       </body>

@@ -21,16 +21,16 @@ export default function CurveChart({ start, curve: all }: { start: string; curve
   return (
     <figure>
       <figcaption className="mb-2 text-sm text-secondary">
-        <span className="font-semibold text-white tabular-nums">{pct(curve[i])}</span> de chance de a próxima morte ser em {br(day(i))}{hover === null ? ', o dia mais provável' : ''}
+        <span className="font-medium text-primary tabular-nums">{pct(curve[i])}</span> em {br(day(i))}{hover === null ? ', o dia mais provável' : ''}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H + 1}`} className="w-full" role="img" aria-label={`Chance por dia. Mais provável: ${br(day(peak))}, ${pct(max)}`} onMouseLeave={() => setHover(null)}>
-        <line x1="0" x2={W} y1={H} y2={H} stroke="#3a3d4a" />
+        <line x1="0" x2={W} y1={H} y2={H} stroke="#37373a" />
         {curve.map((p, k) => {
-          const h = Math.max(p > 0.0005 ? 1.5 : 0, (p / max) * (H - 8)), r = Math.min(4, h);
+          const h = Math.max(p > 0.0005 ? 1.5 : 0, (p / max) * (H - 8)), r = Math.min(2, h);
           return (
             <g key={k} onMouseEnter={() => setHover(k)}>
               <rect x={k * bw} y="0" width={bw} height={H} fill="transparent" />
-              <path d={`M${k * bw + 1} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`} fill="#9333ea" fillOpacity={k === i ? 1 : 0.6} />
+              <path d={`M${k * bw + 1} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`} fill={k === i ? '#e5a93d' : '#4a4a4e'} />
             </g>
           );
         })}

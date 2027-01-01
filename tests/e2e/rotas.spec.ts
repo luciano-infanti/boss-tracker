@@ -34,7 +34,7 @@ test('menu, link do boss, voltar do site e voltar do navegador', async ({ page }
   await page.goBack();
   await expect(page).toHaveURL(/\/previsoes$/);
   await page.goForward();
-  await page.locator('main').getByRole('link', { name: 'Bosses', exact: true }).click();
+  await nav.getByRole('link', { name: 'Bosses' }).click();
   await expect(page).toHaveURL(`${origin('normal')}/`);
   await expect(page).toHaveTitle('Bosses do Dimensian');
   expect(await names(page)).toHaveLength(85);

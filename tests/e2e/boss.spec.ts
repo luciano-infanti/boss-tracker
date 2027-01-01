@@ -1,29 +1,31 @@
 import type { Page } from '@playwright/test';
 import { bosses, dataLine, deadOn, dm, exact, expect, lastText, open, origin, percent, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
 
-const cells = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Mortes por dia de jogo' }) }).locator('ol > li');
+const cells = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Mortes', exact: true }) }).locator('ol > li');
 const stats = (page: Page) => page.locator('main dl > div').evaluateAll((x) => Object.fromEntries(x.map((d) => [d.children[0].textContent, d.children[1].textContent])));
 
 async function check(page: Page, scenario: Scenario, slug: string) {
   const s = view(scenario), b = s.bosses.find((x) => x.slug === slug)!, f = b.forecast;
   await open(page, scenario, `/boss/${slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(b.name);
+  const last = b.last ? `Última morte: ${lastText(b)}` : lastText(b);
   const ago = b.last && exact(b.last) ? (b.since === 0 ? ', desde o último server save' : b.since === 1 ? ', há 1 dia' : `, há ${b.since} dias`) : '';
-  await expect(page.locator('main header p').first()).toHaveText(lastText(b) + ago);
+  await expect(page.locator('main header p').first()).toHaveText(last + ago);
   if (f) {
-    const { 'Até o próximo save': now, ...rest } = await stats(page);
-    expect(rest).toEqual({ 'Próximos 3 dias': percent(f.next3), 'Mais provável (50%)': rangeText(f.p50), 'Faixa ampla (80%)': rangeText(f.p80) });
+    const { 'Até o save': now, ...rest } = await stats(page);
+    expect(rest).toEqual({ '3 dias': percent(f.next3), 'Mais provável': rangeText(f.p50) });
     if (!deadOn(b, s.today)) expect(now).toBe(percent(f.today));
     const peak = Math.max(...f.curve);
-    await expect(page.locator('figcaption')).toContainText(`${percent(peak)} de chance`);
+    await expect(page.locator('figcaption')).toContainText(`${percent(peak)} em `);
     await expect(page.getByText(`Confiança ${{ baixa: 'baixa', media: 'média', alta: 'alta' }[f.level]}`)).toBeVisible();
     await expect(page.getByText(`Baseado em ${dataLine(f)}`)).toBeVisible();
   } else {
     await expect(page.locator('figure')).toHaveCount(0);
-    await expect(page.getByText(b.why === 'nunca-visto' ? 'Nunca vimos este boss morrer no RubinOT' : 'Não há histórico suficiente')).toBeVisible();
+    await expect(page.getByText(b.why === 'nunca-visto' ? 'Sem previsão: nenhuma morte em nenhum mundo' : 'Sem previsão até completar 4 mortes')).toBeVisible();
   }
   // calendário: cheio só com data certa, tracejado quando a data é uma faixa
-  const got = await cells(page).evaluateAll((x) => x.map((e) => ({ title: e.getAttribute('title')!, dashed: getComputedStyle(e).borderStyle === 'dashed', solid: e.className.includes('bg-purple') })));
+  const got = await cells(page).evaluateAll((x) => x.map((e) => ({ title: e.getAttribute('title')!, dashed: getComputedStyle(e).borderStyle === 'dashed', solid: e.className.includes('bg-accent') })));
+  expect(got).toHaveLength(s.coverage.filter((c) => [...new Set(s.coverage.map((x) => x.day.slice(0, 7)))].slice(-3).includes(c.day.slice(0, 7))).length);
   const months = [...new Set(s.coverage.map((c) => c.day.slice(0, 7)))].slice(-3), seen = new Map(got.map((c) => [c.title.slice(0, 5), c]));
   for (const c of s.coverage.filter((x) => months.includes(x.day.slice(0, 7)))) {
     const cell = seen.get(dm(c.day))!, sure = deadOn(b, c.day), maybe = b.kills.some((k) => k.days[0] <= c.day && c.day <= k.days[1]);
@@ -77,7 +79,7 @@ test('o gráfico troca o texto ao passar o mouse', async ({ page }) => {
   const bars = page.locator('figure svg g'), text = page.locator('figcaption');
   await expect(text).toContainText('o dia mais provável');
   await bars.nth(2).hover();
-  await expect(text).toHaveText(`${percent(f.curve[2])} de chance de a próxima morte ser em ${dm(new Date(Date.parse(f.start) + 2 * 864e5).toISOString().slice(0, 10))}`);
+  await expect(text).toHaveText(`${percent(f.curve[2])} em ${dm(new Date(Date.parse(f.start) + 2 * 864e5).toISOString().slice(0, 10))}`);
   await page.mouse.move(5, 5);
   await expect(text).toContainText('o dia mais provável');
 });

@@ -1,4 +1,4 @@
-import { dataLine, deadOn, dm, expect, lastText, list, names, open, percent, plus, rangeText, SCRIPT, test, view, type Scenario } from './support/test';
+import { deadOn, dm, expect, list, names, open, percent, plus, SCRIPT, test, view, type Scenario } from './support/test';
 
 const LEVEL = { baixa: 'Confiança baixa', media: 'Confiança média', alta: 'Confiança alta' }, RANK = ['baixa', 'media', 'alta'];
 
@@ -8,20 +8,20 @@ for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-
     expect(withForecast.length).toBeGreaterThanOrEqual(61);
     await open(page, scenario, '/previsoes');
     const got = await list(page).locator('a').evaluateAll((as) => Object.fromEntries(as.map((a) => {
-      const [, who, strip, chance] = [...a.children];
-      return [a.getAttribute('href')!.slice(6), [who.children[1].textContent, who.children[2].textContent, who.children[3].textContent, strip.children[0].getAttribute('aria-label'), strip.children[1].textContent, chance.textContent, strip.children[0].children.length, who.children[4]?.textContent ?? '']];
+      const [, who, strip, chance, next3] = [...a.children];
+      return [a.getAttribute('href')!.slice(6), [who.children[1].textContent, strip.getAttribute('aria-label'), strip.children.length, chance.textContent, next3.textContent]];
     })));
     expect(got).toEqual(Object.fromEntries(withForecast.map((b) => {
       const f = b.forecast!, dead = deadOn(b, s.today);
-      const raid = s.bosses.filter((x) => x.raid && x.raid === b.raid && x !== b).map((x) => x.name);
       const days = Array.from({ length: 14 }, (_, i) => percent((f.start > s.today ? [0, ...f.curve] : f.curve)[i]));
-      return [b.slug, [lastText(b), LEVEL[f.level], dataLine(f), `Chance por dia, de ${dm(s.today)} a ${dm(plus(s.today, 13))}: ${days.join(', ')}`, `Mais provável: ${rangeText(f.p50)}`, `${dead ? 'Já morreu' : percent(f.today)}3 dias: ${percent(f.next3)}`, 14, raid.length ? `Mesma raid: ${raid.join(', ')}` : '']];
+      return [b.slug, [LEVEL[f.level], `Chance por dia, de ${dm(s.today)} a ${dm(plus(s.today, 13))}: ${days.join(', ')}`, 14, dead ? 'Já morreu' : percent(f.today), percent(f.next3)]];
     })));
 
-    const accuracy = page.locator('section', { has: page.getByRole('heading', { name: 'Acerto' }) });
-    await expect(accuracy).toContainText(s.score.kills >= 20 ? `incluíram ${percent(s.score.top10Rate!)} das ${s.score.kills} mortes, em ${s.score.days} dias` : `Ainda há poucas mortes para medir: ${s.score.kills} de 20.`);
+    const accuracy = page.locator('section', { has: page.getByRole('heading', { name: 'Sobre as previsões' }) });
+    await expect(accuracy).toContainText(s.score.kills >= 20 ? `incluíram ${percent(s.score.top10Rate!)} das ${s.score.kills} mortes, em ${s.score.days} dias` : `depois de 20 mortes previstas (${s.score.kills} até agora)`);
 
-    const none = page.locator('section', { has: page.getByRole('heading', { name: 'Sem previsão' }) });
+    const none = page.locator('details');
+    await none.locator('summary').click();
     expect((await none.getByRole('link').allTextContents()).sort()).toEqual(s.bosses.filter((b) => !b.forecast).map((b) => b.name).sort());
   });
 }
@@ -29,7 +29,7 @@ for (const scenario of ['normal', 'parada', 'atrasada', 'novo', 'um-ano', 'fora-
 test('o placar de acerto aparece com dados suficientes', async ({ page }) => {
   expect(view('normal').score.kills).toBeGreaterThanOrEqual(20);
   await open(page, 'normal', '/previsoes');
-  await expect(page.getByText(/Os 10 bosses mais prováveis de cada dia incluíram \d+% das \d+ mortes/)).toBeVisible();
+  await expect(page.getByText(/Os 10 mais prováveis de cada dia incluíram \d+% das \d+ mortes/)).toBeVisible();
 });
 
 test('ordenação: hoje, 3 dias e confiança', async ({ page }) => {
@@ -56,11 +56,11 @@ test('busca nas previsões mantém a ordem escolhida', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Buscar boss' }).fill('THE');
   expect(await names(page)).toEqual(all.filter((n) => n!.toLowerCase().includes('the')));
   await page.getByRole('searchbox').fill('mr punish');
-  await expect(list(page)).toHaveText('Nenhum boss encontrado.');
+  await expect(list(page)).toHaveText('Nenhum boss encontrado');
   await page.getByRole('searchbox').fill('mr. pun');
   expect(await names(page)).toEqual(['Mr. Punish']);
   await page.getByRole('searchbox').fill('nada disso');
-  await expect(list(page)).toHaveText('Nenhum boss encontrado.');
+  await expect(list(page)).toHaveText('Nenhum boss encontrado');
 });
 
 test('morto hoje: a faixa começa zerada e o texto diz "Já morreu"', async ({ page }) => {
