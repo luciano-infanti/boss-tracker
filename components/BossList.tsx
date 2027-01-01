@@ -5,16 +5,16 @@ import type { BossView } from '@/lib/dimensian/types';
 import { fold, killCount, killText, never, pct } from '@/lib/dimensian/format';
 import { useUrlState } from '@/lib/useUrlState';
 import Search from './Search';
-import Tabs from './Tabs';
 
 export type BossRow = Pick<BossView, 'name' | 'slug' | 'image' | 'kills' | 'last' | 'why'> & { today: number | null; dead: boolean };
 type Filter = 'todos' | 'mortos' | 'nunca' | 'raros';
+const FILTERS = [['todos', 'Todos'], ['mortos', 'Já morreram'], ['nunca', 'Ainda não'], ['raros', 'Nunca vistos']] as const;
 const groupOf = (b: BossRow): Filter => (b.last ? 'mortos' : b.why === 'nunca-visto' ? 'raros' : 'nunca');
+const GRID = 'grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-4 md:grid-cols-[40px_minmax(0,1fr)_176px_72px_96px]';
 
 /** Todos os bosses da lista. Quem morreu por último vem primeiro; quem nunca foi visto no RubinOT fica no fim. */
 export default function BossList({ bosses }: { bosses: BossRow[] }) {
   const [q, setQ] = useUrlState<string>('q', ''), [filter, setFilter] = useUrlState<Filter>('filtro', 'todos', ['todos', 'mortos', 'nunca', 'raros']);
-  const count = (f: Filter) => bosses.filter((b) => groupOf(b) === f).length;
   const rows = bosses
     .filter((b) => filter === 'todos' || filter === groupOf(b))
     .filter((b) => fold(b.name).includes(fold(q)))
@@ -22,31 +22,35 @@ export default function BossList({ bosses }: { bosses: BossRow[] }) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Tabs label="Filtrar bosses" value={filter} onChange={setFilter}
-          options={[['todos', `Todos (${bosses.length})`], ['mortos', `Já morreram (${count('mortos')})`], ['nunca', `Ainda não (${count('nunca')})`], ['raros', `Nunca vistos (${count('raros')})`]]} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap gap-x-4" role="group" aria-label="Filtrar bosses">
+          {FILTERS.map(([id, text]) => (
+            <button key={id} type="button" onClick={() => setFilter(id)} aria-pressed={filter === id} className={`h-9 text-sm ${filter === id ? '' : 'text-secondary hover:text-primary'}`}>{text}</button>
+          ))}
+        </div>
         <Search value={q} onChange={setQ} />
       </div>
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+      <div className={`${GRID} border-b border-border pb-2 text-xs text-secondary`}>
+        <span className="col-span-2">Boss<span className="md:hidden"> e última morte</span></span>
+        <span className="hidden md:block">Última morte</span>
+        <span className="hidden text-right md:block">Mortes</span>
+        <span className="text-right">Até o save</span>
+      </div>
+      <ul className="divide-y divide-border">
         {rows.map((b) => (
           <li key={b.slug}>
-            <Link href={`/boss/${b.slug}`} prefetch={false} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 hover:bg-surface-hover focus-visible:-outline-offset-2 md:grid-cols-[48px_minmax(0,1.4fr)_minmax(0,1fr)_110px]">
-              <span className="flex h-12 w-12 items-center justify-center"><img src={b.image} alt="" loading="lazy" className="max-h-12 max-w-12 object-contain" /></span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-white">{b.name}</span>
-                <span className="block text-xs text-secondary">{b.last ? `Última morte: ${killText(b.last)}` : never(b)}</span>
-              </span>
-              <span className="hidden text-sm text-secondary tabular-nums md:block">{b.last && killCount(b.kills)}</span>
-              <span className="text-right">
-                {b.dead ? <span className="text-sm font-medium text-emerald-400">Já morreu</span> : b.today === null ? <span className="text-xs text-secondary">Sem previsão</span> : <>
-                  <span className="block text-sm font-semibold text-white tabular-nums">{pct(b.today)}</span>
-                  <span className="block text-xs text-secondary">até o save</span>
-                </>}
+            <Link href={`/boss/${b.slug}`} prefetch={false} className={`${GRID} h-14 text-sm hover:bg-raised focus-visible:-outline-offset-2`}>
+              <img src={b.image} alt="" loading="lazy" className="row-span-2 h-10 w-10 object-contain md:row-span-1" />
+              <span className="truncate self-end font-medium md:self-auto">{b.name}</span>
+              <span className="col-start-2 row-start-2 self-start text-xs text-secondary tabular-nums md:col-auto md:row-auto md:self-auto md:text-sm">{b.last ? killText(b.last) : never(b)}</span>
+              <span className="hidden text-right text-secondary tabular-nums md:block">{b.last && killCount(b.kills)}</span>
+              <span className="col-start-3 row-span-2 row-start-1 text-right tabular-nums md:col-auto md:row-auto">
+                {b.dead ? <span className="text-secondary">Já morreu</span> : b.today === null ? <span className="text-secondary"><span aria-hidden>–</span><span className="sr-only">Sem previsão</span></span> : pct(b.today)}
               </span>
             </Link>
           </li>
         ))}
-        {!rows.length && <li className="px-4 py-10 text-center text-sm text-secondary">Nenhum boss encontrado.</li>}
+        {!rows.length && <li className="py-10 text-center text-sm text-secondary">Nenhum boss encontrado</li>}
       </ul>
     </>
   );

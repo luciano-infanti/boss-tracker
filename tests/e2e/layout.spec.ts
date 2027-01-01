@@ -39,7 +39,7 @@ test('teclado: menu, filtros, busca e lista, com foco visível', async ({ page }
   for (const text of ['Dimensian', 'Bosses', 'Previsões']) { await page.keyboard.press('Tab'); expect(await focus()).toEqual({ text, ring: true }); }
   const chips = await page.locator('main section').filter({ hasText: /^Mortos/ }).getByRole('link').count();
   for (let i = 0; i < chips; i++) await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos (85)');
+  await page.keyboard.press('Tab'); expect((await focus()).text).toBe('Todos');
   await page.keyboard.press('Tab'); await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: /^Já morreram/ })).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
@@ -74,7 +74,7 @@ for (const [s, path] of [...PAGES, ['normal', '/nada'] as [Scenario, string]]) {
     test(`acessibilidade ${path}: contraste`, async ({ page }) => {
     await open(page, s, path);
     const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-    expect(r.violations.flatMap((v) => v.nodes.filter((n) => !n.html.includes('fora do período')).map((n) => `${n.any[0].data.contrastRatio}:1 ${n.html.slice(0, 120)}`))).toEqual([]);
+    expect(r.violations.flatMap((v) => v.nodes.map((n) => `${n.any[0].data.contrastRatio}:1 ${n.html.slice(0, 120)}`))).toEqual([]);
   });
 }
 

@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import Confidence from '@/components/Confidence';
 import CurveChart from '@/components/CurveChart';
 import KeepFresh from '@/components/KeepFresh';
 import bosses from '@/data/dimensian/bosses.json';
@@ -30,74 +27,68 @@ export default async function BossPage({ params }: Props) {
 
   const status = new Map(s.coverage.map((c) => [c.day, c.status]));
   const months = [...new Set(s.coverage.map((c) => c.day.slice(0, 7)))].slice(-3);
+  const unsure = b.kills.some((k) => k.days[0] !== k.days[1]);
   const mark = (day: string) => {
-    if (diedOn(b, day)) return ['bg-purple-600 text-white font-semibold', 'morreu'];
-    if (b.kills.some((k) => k.days[0] <= day && k.days[1] >= day)) return ['border border-dashed border-purple-400 text-white', 'pode ter morrido neste dia'];
-    const st = status.get(day);
-    if (!st) return ['text-white/60', 'fora do período'];
-    if (st === 'sem-dados' || st === 'sem-leitura' || st === 'aberto') return ['text-white/60', st === 'aberto' ? 'em andamento' : 'sem dados'];
-    return ['bg-white/5 text-secondary', 'não morreu'];
+    if (diedOn(b, day)) return ['bg-accent text-background font-medium', 'morreu'];
+    if (b.kills.some((k) => k.days[0] <= day && k.days[1] >= day)) return ['border border-dashed border-accent', 'pode ter morrido neste dia'];
+    const st = status.get(day)!;
+    return ['text-secondary', st === 'aberto' ? 'em andamento' : st === 'sem-dados' || st === 'sem-leitura' ? 'sem dados' : 'não morreu'];
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <KeepFresh staleAt={s.staleAt} />
-      <Link href="/" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-white"><ArrowLeft size={16} /> Bosses</Link>
-      <header className="flex items-center gap-5">
-        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-surface"><img src={b.image} alt={b.name} className="max-h-16 max-w-16 object-contain" /></span>
+      <header className="flex items-center gap-4">
+        <img src={b.image} alt={b.name} className="h-16 w-16 shrink-0 object-contain" />
         <div>
-          <h1 className="text-2xl font-bold text-white">{b.name}</h1>
+          <h1 className="text-2xl font-medium">{b.name}</h1>
           <p className="mt-1 text-sm text-secondary">
             {b.last ? `Última morte: ${killText(b.last)}` : never(b)}
             {b.last && b.since !== null && b.last.days[0] === b.last.days[1] && `, ${b.since === 0 ? 'desde o último server save' : b.since === 1 ? 'há 1 dia' : `há ${b.since} dias`}`}
           </p>
           {b.note && <p className="mt-1 text-sm text-secondary">{b.note}</p>}
-          <a href={b.wiki} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm text-purple-400 hover:text-purple-300">Ver na TibiaWiki <ExternalLink size={13} /></a>
         </div>
       </header>
 
       {f ? (
-        <section className="rounded-xl border border-border bg-surface p-5 space-y-5">
-          <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[['Até o próximo save', diedOn(b, s.today) ? 'Já morreu' : pct(f.today)], ['Próximos 3 dias', pct(f.next3)], ['Mais provável (50%)', windowText(f.p50)], ['Faixa ampla (80%)', windowText(f.p80)]].map(([k, v]) => (
-              <div key={k}><dt className="text-xs text-secondary">{k}</dt><dd className="mt-1 text-lg font-semibold text-white tabular-nums">{v}</dd></div>
+        <section className="space-y-6">
+          <h2 className="sr-only">Previsão</h2>
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            {[['Até o save', diedOn(b, s.today) ? 'Já morreu' : pct(f.today)], ['3 dias', pct(f.next3)], ['Mais provável', windowText(f.p50)]].map(([k, v]) => (
+              <div key={k}><dt className="text-xs text-secondary">{k}</dt><dd className="mt-1 text-xl font-medium tabular-nums">{v}</dd></div>
             ))}
           </dl>
           <CurveChart start={f.start} curve={f.curve} />
-          <div className="space-y-1 text-sm text-secondary">
-            <p><Confidence level={f.level} />. {LEVEL[f.level].hint}.</p>
-            <p>Baseado em {dataText(f)}{f.priorEvents > 0 && f.ownKills > 0 && '. As do Dimensian têm peso maior'}.</p>
-          </div>
+          <p className="text-sm text-secondary">Confiança {LEVEL[f.level].label}: {LEVEL[f.level].hint}. Baseado em {dataText(f)}.</p>
         </section>
       ) : (
-        <p className="rounded-xl border border-border bg-surface px-5 py-4 text-sm text-secondary">
-          {b.why === 'nunca-visto' ? 'Nunca vimos este boss morrer no RubinOT, nem no Dimensian nem nos 14 mundos antigos. Se ele aparecer, a morte entra aqui.' : 'Não há histórico suficiente para prever. A previsão começa depois de 4 mortes no Dimensian.'}
-        </p>
+        <p className="text-sm text-secondary">{b.why === 'nunca-visto' ? 'Sem previsão: nenhuma morte em nenhum mundo do RubinOT' : 'Sem previsão até completar 4 mortes no Dimensian'}</p>
       )}
 
       <section>
-        <h2 className="mb-3 text-base font-semibold text-white">Mortes por dia de jogo</h2>
+        <h2 className="mb-4 font-medium">Mortes</h2>
         <div className="flex flex-wrap gap-8">
           {months.map((m) => {
-            const [y, mo] = m.split('-').map(Number), first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+            const days = s.coverage.map((c) => c.day).filter((d) => d.startsWith(m)), [y, mo] = m.split('-').map(Number);
             return (
               <div key={m}>
                 <h3 className="mb-2 text-sm text-secondary">{MONTHS[mo - 1]} {y}</h3>
-                <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] text-secondary" aria-hidden>{[...'DSTQQSS'].map((d, i) => <span key={i}>{d}</span>)}</div>
+                <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-secondary" aria-hidden>{[...'DSTQQSS'].map((d, i) => <span key={i}>{d}</span>)}</div>
                 <ol className="grid grid-cols-7 gap-1">
-                  {Array.from({ length: n }, (_, i) => {
-                    const day = `${m}-${String(i + 1).padStart(2, '0')}`, [cls, label] = mark(day);
-                    return <li key={day} title={`${br(day)}: ${label}`} style={i === 0 ? { gridColumnStart: first + 1 } : undefined} className={`flex h-9 w-9 items-center justify-center rounded-md text-xs tabular-nums ${cls}`}>{i + 1}</li>;
+                  {days.map((day, i) => {
+                    const [cls, label] = mark(day);
+                    return <li key={day} title={`${br(day)}: ${label}`} style={i === 0 ? { gridColumnStart: new Date(`${day}T00:00:00Z`).getUTCDay() + 1 } : undefined} className={`flex h-9 w-9 items-center justify-center rounded text-sm tabular-nums ${cls}`}>{Number(day.slice(8))}</li>;
                   })}
                 </ol>
               </div>
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-secondary">Cada dia vai das 10h às 10h do dia seguinte. Roxo: morreu nesse dia. Contorno tracejado: morreu em algum desses dias, sem saber qual.</p>
+        <p className="mt-4 text-xs text-secondary">Cada dia começa às 10h{unsure && '. Tracejado: data incerta'}</p>
       </section>
 
-      {!!b.loot?.length && <section><h2 className="mb-2 text-base font-semibold text-white">Loot</h2><p className="text-sm text-secondary">{b.loot.join(', ')}</p></section>}
+      {!!b.loot?.length && <section><h2 className="mb-2 font-medium">Loot</h2><p className="text-sm text-secondary">{b.loot.join(', ')}</p></section>}
+      <a href={b.wiki} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-secondary underline hover:text-primary">Ver na TibiaWiki</a>
     </div>
   );
 }

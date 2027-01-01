@@ -42,24 +42,22 @@ export const exact = (k: Kill) => k.days[0] === k.days[1];
 export const deadOn = (b: Pick<BossView, 'kills'>, day: string) => b.kills.some((k) => exact(k) && k.days[0] === day);
 export function lastText(b: BossView) {
   const k = b.last;
-  if (!k) return b.why === 'nunca-visto' ? 'Nunca visto no RubinOT' : 'Ainda não morreu';
+  if (!k) return b.why === 'nunca-visto' ? 'Nunca visto' : 'Ainda não morreu';
   const times = k.hi === null ? ` (${k.lo}x ou mais)` : k.hi !== k.lo ? ` (${k.lo} a ${k.hi}x)` : k.lo > 1 ? ` (${k.lo}x)` : '';
-  return `Última morte: ${exact(k) ? dm(k.days[0]) : `entre ${dm(k.days[0])} e ${dm(k.days[1])}`}${times}`;
+  return `${exact(k) ? dm(k.days[0]) : `entre ${dm(k.days[0])} e ${dm(k.days[1])}`}${times}`;
 }
 export function countText(b: BossView) {
   if (!b.last) return '';
   const lo = b.kills.reduce((s, k) => s + k.lo, 0), open = b.kills.some((k) => k.hi !== k.lo);
-  return open ? `${lo} ou mais mortes` : lo === 1 ? '1 morte' : `${lo} mortes`;
+  return `${lo}${open ? '+' : ''}`;
 }
 export function rangeText([a, b]: [string | null, string | null]) {
   return !a ? 'depois de 90 dias' : !b ? `a partir de ${dm(a)}` : a === b ? dm(a) : `${dm(a)} a ${dm(b)}`;
 }
 const deaths = (n: number) => `${n} ${n === 1 ? 'morte' : 'mortes'}`;
 export const dataLine = (f: { priorEvents: number; ownKills: number }) => (f.priorEvents ? `${deaths(f.priorEvents)} em outros mundos e ${f.ownKills} no Dimensian` : `${deaths(f.ownKills)} no Dimensian`);
-/** Do server save do dia ao do dia seguinte. */
-export const saves = (day: string) => `${dm(day)} às 10h a ${dm(plus(day, 1))} às 10h`;
 export const plus = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
 
 /** A lista principal (home ou previsões): o bloco que vem logo depois do campo de busca. */
 export const list = (page: Page) => page.locator('main ul.divide-y');
-export const names = (page: Page) => list(page).locator('a').evaluateAll((as) => as.map((a) => a.querySelector('span.truncate')!.textContent));
+export const names = (page: Page) => list(page).locator('a').evaluateAll((as) => as.map((a) => a.querySelector('.truncate')!.textContent));

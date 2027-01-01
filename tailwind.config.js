@@ -4,12 +4,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: '#1a1c24',
-        surface: '#1e2028',
-        'surface-hover': '#252832',
-        border: '#2d303b',
-        primary: '#ffffff',
-        secondary: '#9ca3af',
+        background: '#141415',
+        raised: '#1f1f21',
+        border: 'rgb(237 237 237 / 0.09)',
+        primary: '#ededed',
+        secondary: '#a1a1a6',
+        accent: '#e5a93d', // o dourado das moedas: só na chance e no dia da morte
       },
     },
   },
